@@ -1,8 +1,8 @@
 # ADR-0001 — Keep user entries on the device; use Supabase only for non-sensitive data and an optional anonymous account
 
-**Status:** Proposed — 2026-11-05.
-_Awaiting instructor confirmation that this approach meets the Week 3 rubric. Flip to
-**Accepted** once confirmed (or write a superseding ADR if they require changes)._
+**Status:** Accepted — 2026-11-06.
+_Confirmed by the instructor (the instructor) on 2026-11-06: the approach meets the Week 3 rubric —
+the requirement is that the architect decides the architecture. (Proposed 2026-11-05.)_
 
 **Deciders:** Lucy (Technical Architect / Product Owner), with Claude consulting.
 
@@ -106,8 +106,8 @@ be recovered across devices; slightly more to build than a single storage path.
 - The optional account offers limited value, so it is kept deliberately thin for MVP #1.
 
 **Risks / open items**
-- **Grading dependency:** this must be confirmed with instructors as meeting the Week 3
-  rubric. This ADR stays **Proposed** until then.
+- **Grading dependency:** RESOLVED — the instructor confirmed on 2026-11-06 that this meets
+  the Week 3 rubric.
 - Anonymous accounts are non-recoverable (no email). Acceptable for MVP #1 — and arguably
   on-brand for a leave-no-trace app.
 - We must ensure **no sensitive entry content is ever written to Supabase**, even by
@@ -115,7 +115,7 @@ be recovered across devices; slightly more to build than a single storage path.
   request, or dependency: _does any user entry leave the device?_ If yes, stop.
 
 **Next steps**
-1. Confirm the approach with instructors (note being drafted separately).
-2. Once confirmed, flip this ADR to **Accepted** and write follow-up ADRs:
-   Next.js + Material UI; Vercel (hosting); Supabase (database); and the on-device data model.
+1. Instructor confirmed (2026-11-06); this ADR is now **Accepted**.
+2. Write follow-up ADRs: Next.js + Material UI; Vercel (hosting); Supabase (database); and
+   the on-device data model.
 3. Design the Supabase tables (pattern library + preferences) with RLS in Week 3 step 7.
