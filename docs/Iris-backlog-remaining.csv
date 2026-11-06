@@ -1,0 +1,17 @@
+Name,Status,Epic,Feature,Priority,Detail,Value
+task 2.3.1 this is real and recognised assurance,Backlog,E2 — Naming,"2.3 Patterns that are real, and shareable",Should,Light,P2
+task 2.3.2 words to explain to someone they trust,Backlog,E2 — Naming,"2.3 Patterns that are real, and shareable",Should,Light,P2
+task 3.1.1 quick incident capture,Backlog,E3 — Over time,3.1 Capture incidents privately,Should,Full,P3
+task 3.2.1 accumulation / timeline view,Backlog,E3 — Over time,3.2 See one connected pattern,Should,Full,P3
+task 3.2.2 tag an incident to a tactic,Backlog,E3 — Over time,3.2 See one connected pattern,Should,Light,P3
+task 3.3.1 durable evidence-grade record,Backlog,E3 — Over time,3.3 Memory that holds up,Should,Light,P3
+task 4.1.1 private reflection space,Backlog,E4 — Explore & decide,4.1 A private place to think,Must,Full,P4
+task 4.2.1 questioning isn't betrayal framing,Backlog,E4 — Explore & decide,4.2 Questioning without guilt,Must,Full,P4
+task 4.3.1 realistic-paths view,Backlog,E4 — Explore & decide,4.3 See the realistic paths,Must,Full,P5
+task 4.3.2 decide at your own pace,Backlog,E4 — Explore & decide,4.3 See the realistic paths,Should,Light,P5
+task 4.4.1 identify who's safe to confide in,Backlog,E4 — Explore & decide,4.4 Protect their wider world,Must,Full,P4
+task 4.4.2 protect your place in the group,Backlog,E4 — Explore & decide,4.4 Protect their wider world,Should,Light,P5
+task 5.1.1 signposting without diagnosis,Backlog,E5 — Act with support,"5.1 Signpost, not diagnose",Must,Full,Barrier
+task 5.1.2 honest not-covered messaging,Backlog,E5 — Act with support,"5.1 Signpost, not diagnose",Should,Light,Barrier
+task 5.2.1 routes to belonging outside the group,Backlog,E5 — Act with support,5.2 Belonging beyond the group,Must,Full,P5
+task 5.3.1 crisis & safety resources,Backlog,E5 — Act with support,5.3 Help when it's urgent,Must,Full,"P5, Safety"
