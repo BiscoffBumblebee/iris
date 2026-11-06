@@ -14,8 +14,7 @@
   one — never erase the old record.
 - The **ADRs are the source of truth** for architecture. Current key decision: **ADR-0001**
   — device-local entries; Supabase for non-sensitive data; an optional anonymous account.
-  ADR-0001 is **Proposed**, pending instructor confirmation on the Week 3 rubric. Confirm
-  before building on it, then flip it to Accepted.
+  ADR-0001 is **Accepted** (instructor-confirmed 2026-11-06).
 - The big-picture map of where everything lives is in `docs/architecture-sketch.md`.
 
 ---
@@ -86,7 +85,7 @@ They outrank convenience, and several of them shape the architecture:
 
 ## Build approach
 
-- **Tech stack (per ADR-0001, pending instructor confirmation):** a three-tier web app —
+- **Tech stack (per ADR-0001, Accepted):** a three-tier web app —
   **Next.js + Material UI** screens (Tier 1, on the device), **Vercel** hosting the server
   code (Tier 2), **Supabase** for the database and optional anonymous auth (Tier 3). See
   `docs/architecture-sketch.md` for where each kind of data lives.

@@ -3,8 +3,8 @@
 > The big-picture map: which pieces Iris has, **where each one lives**, and **how they
 > talk**. This is the "floor plan," not the "recipes inside the kitchen" (those are the
 > software patterns, decided later). Reflects ADR-0001 (device-local entries; Supabase for
-> non-sensitive data + optional anonymous accounts). ADR-0001 is **Proposed** pending
-> instructor confirmation, so this sketch is provisional too.
+> non-sensitive data + optional anonymous accounts). ADR-0001 is **Accepted**
+> (instructor-confirmed 2026-11-06).
 
 ## The picture
 
