@@ -99,3 +99,17 @@ create policy "delete own preferences"
   on public.preferences
   for delete
   using (auth.uid() = user_id);
+
+-- ==================================================================
+-- Table-level privileges (GRANTs)
+-- RLS decides which ROWS a role sees; a role still needs a table GRANT
+-- to touch the table at all. Supabase's API roles are:
+--   anon          = not signed in
+--   authenticated = signed in (includes anonymous sign-in users)
+-- ==================================================================
+
+-- patterns: public, read-only to everyone.
+grant select on public.patterns to anon, authenticated;
+
+-- preferences: only signed-in accounts; RLS still limits them to their own row.
+grant select, insert, update, delete on public.preferences to authenticated;
