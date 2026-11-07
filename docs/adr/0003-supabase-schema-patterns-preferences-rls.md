@@ -60,8 +60,9 @@ Auth metadata avoids a column. _Chosen:_ keep it in `preferences` so all account
 
 ## Confirmation (how we hold the code to this)
 
-- **Today:** the migration `supabase/migrations/20261107120000_init_patterns_and_preferences.sql` defines both tables, enables RLS on both, and adds the policies above. **It is written but not yet applied to the Supabase project** (that is Step 8), so RLS is *specified*, not yet *proven* against a live database.
-- **Next (Step 8+):** apply the migration, then verify with a test that (a) an anonymous caller can read `patterns`, (b) an account can read/write only its own `preferences` row and **cannot** read another account's, and (c) no code path writes entry content to Supabase (the device-local guard). Until those run, treat RLS here as `documented`, not `proven`.
+- **Applied + proven (2026-11-07).** The migration `supabase/migrations/20261107120000_init_patterns_and_preferences.sql` (tables, RLS, and table-level GRANTs) was applied to the live Supabase project. `GET /api/patterns` returns `200 {"patterns":[]}`, confirming the through-Vercel read path works. The RLS isolation is proven by a re-runnable headless test, `scripts/verify-rls.mjs` (`node --env-file=.env.local scripts/verify-rls.mjs`), which passes all checks: a not-signed-in caller cannot read `preferences`; two anonymous users can each write only their own row; user B sees only its own row; and neither can insert or update a row owned by the other.
+  - *Note:* the test needs **Anonymous sign-ins** enabled in the Supabase dashboard (Authentication → providers). It creates two throwaway anonymous users per run and deletes the preference rows afterwards.
+- **Still future (not yet proven):** a **device-local guard** that fails if any code path ever sends entry content to a Server Action / Supabase, and wiring `verify-rls.mjs` into CI so the isolation is re-checked on every change. Until those exist, the "no entry content leaves the device" rule is held by review and the `CLAUDE.md` device-local test, not by an automated gate.
 
 ## Next steps
 
