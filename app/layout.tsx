@@ -4,6 +4,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import theme from "@/theme";
+import QuickExit from "./components/QuickExit";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -29,6 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeProvider theme={theme}>
             {/* CssBaseline applies MUI's sensible CSS resets/defaults */}
             <CssBaseline />
+            {/* Quick Exit sits on every screen (CLAUDE.md hard constraint) */}
+            <QuickExit />
             {children}
           </ThemeProvider>
         </AppRouterCacheProvider>
