@@ -54,5 +54,5 @@ Building the optional account's sign-in UI forced two decisions ADR-0003 had del
 
 ## Next steps
 
-1. Build the optional passphrase upgrade and returning-user sign-in; disable email confirmation in Supabase for the synthetic-email flow.
+1. **Passphrase upgrade + returning-user sign-in: deferred to post-MVP1** (decided 2026-11-10). The rubric is already met by anonymous sign-in (ADR-0001), and limited MVP1 time is better spent on the recognition flow. The anonymous-first design here means it can be added later with no rework; when built it will need Supabase email confirmation disabled for the synthetic-email flow.
 2. Consider wiring `verify-rls.mjs` into CI so the isolation is re-checked on every change.
