@@ -1,13 +1,17 @@
 "use client";
 
 import Button from "@mui/material/Button";
+import { supabase } from "@/lib/supabase/client";
 
 /**
  * Quick Exit — a hard constraint (CLAUDE.md): a one-tap way to leave Iris
  * immediately, on every screen.
  *
- * It replaces the current page in browser history with a neutral site, so the
- * back button does not return straight here.
+ * On exit it:
+ *  1. clears any local sign-in session (scope "local" = no network wait), so no
+ *     account lingers on this device (ADR-0004);
+ *  2. replaces the current history entry with a neutral site, so the back
+ *     button does not return straight here.
  *
  * Honest limitation: JavaScript cannot fully erase browser history or close a
  * tab it did not open, so this reduces — but does not perfectly eliminate —
@@ -20,6 +24,9 @@ const SAFE_URL = "https://www.google.com";
 
 export default function QuickExit() {
   const leaveNow = () => {
+    // Clear the local session first (synchronous local wipe, no network round
+    // trip), then leave immediately.
+    void supabase.auth.signOut({ scope: "local" });
     // replace() swaps the current history entry rather than adding one.
     window.location.replace(SAFE_URL);
   };
