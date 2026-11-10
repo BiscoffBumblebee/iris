@@ -136,6 +136,27 @@ Use made-up scenarios, not anyone's real situation, and never record personal de
 
 ---
 
+## About the lecture board (the 21 sections)
+
+The FigJam board's **Week 4 row** ("Hosting Three-Tier Architecture Websites") has about 21
+sections. Six of them are the step-by-step "how to do this homework" sections — those are the
+ones this guide is built from, and I've read them in full:
+
+- **In This Class, This Is How You Launch** (the 14 steps), **Architectural Decision Records**,
+  **Design Systems** (Material UI), **Web Servers and Database Servers** (Vercel + Supabase),
+  **Platforms for Apps** (app types), and **Dogfooding Claude** (the working method).
+
+The other sections are background on *how to think like an architect* (Layers of Software,
+Software Patterns, Business Logic Design, Technical Architecture, "How to Be a 0-to-1
+Enterprise Shipper," the cake-and-head-chef framing). You already did that thinking in Weeks 2–3
+— it's baked into your `CLAUDE.md` and your four decision records — so you don't need to redo it.
+If you'd like, I can read any of those theory sections word-for-word and pull out anything new.
+
+**One idea worth a decision:** the board mentions **Progressive Web Apps** — a web app you can
+"Add to Home Screen" that **works offline**. Because Iris keeps your entries **on your own
+device**, a PWA fits it really well (your entries could work with no internet at all). It's
+optional and would need its own ADR — tell me if you want to look at it.
+
 ## How to talk to Claude (same working rhythm as Week 3)
 
 1. Tell Claude your goal in your own words.

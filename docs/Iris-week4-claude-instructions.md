@@ -143,7 +143,59 @@ in `docs/`** and its link dropped into the Submission Template. Generate it from
 schema/migration (patterns, preferences, auth users), keep it in a plain, diffable format
 (e.g. Mermaid in a `.md`, or an exported image), and update it if the schema changes.
 
-## 8. Operating reminders for Claude (Week 4)
+## 8. The Week 4 lecture board — full map + extra nuggets
+
+The FigJam board's **Week 4 row ("Hosting Three-Tier Architecture Websites")** holds ~21
+sections. The Notion syllabus flags only **six** as the "how-to" for this homework; the rest
+are framing and architecture-theory. All six have been read in full and are reflected above
+and in the Week 3 instructions. The full row, left to right:
+
+| # | Section | Role | Status |
+|---|---------|------|--------|
+| 1 | Cake Metaphor for Week 3 | Framing (three tiers = layers of a cake) | mapped |
+| 2 | Who is the Head Chef? | Framing (Lucy = Technical Architect / decision-maker) | mapped |
+| 3 | Deliverables This Week | The deliverables list | covered via Notion §3 |
+| 4 | How to Be a 0 to 1 Enterprise Shipper | Method: ship a real v1 | mapped |
+| 5 | UX People CAN Be Enterprise Architects | Framing (architecture = problem-solving, not coding) | mapped |
+| 6 | Dev Glossary | Plain-word definitions | mapped |
+| 7 | **DOGFOODING CLAUDE** | **How-to (named)** — the 11-step working method | **read** |
+| 8 | Technical Architecture | Method: the Language of Change + layering | mapped (see Wk3 §5) |
+| 9 | Deliverables | Deliverables buckets (Architecture / Code / Launch) | mapped |
+| 10 | **Platforms for Apps** | **How-to (named)** — app types + three-tier | **read** |
+| 11 | **Architectural Decision Records** | **How-to (named)** — ADRs | **read** |
+| 12 | Layers of Software | Method: presentation / domain / data layers | mapped (see Wk3 §5) |
+| 13 | Software Patterns | Method: pick the simplest pattern that fits | mapped (see Wk3 §5) |
+| 14 | Business Logic Design | Method: Transaction Script / Table Module / Domain Model | mapped (see Wk3 §5) |
+| 15 | **Design System Code** (Design Systems) | **How-to (named)** — Material UI + theme | **read** |
+| 16 | ADHD Budget On the Internet | The class's worked example (we substitute Iris) | mapped |
+| 17 | **Web Servers and Database Servers** | **How-to (named)** — Vercel + Supabase | **read** |
+| 18 | **How to Launch** (In This Class, This Is How You Launch) | **How-to (named)** — the 14 steps | **read** |
+| 19 | HOMEWORK | The assignment (same as Notion syllabus) | covered |
+
+(The board also holds Weeks 1, 2–3, and 5 rows; Week 5 = Enterprise QA, the next challenge.)
+
+**Extra nuggets worth carrying into Iris (new, from reading the six):**
+
+- **Progressive Web App (PWA) option — directly relevant to Iris.** The "Platforms for Apps"
+  comparison lists PWAs: a web app that can be **added to the home screen and work offline**
+  (adds a manifest file + a service worker). Because Iris is **device-local by default**
+  (ADR-0001), a PWA fits unusually well — entries can live on-device and the app can work with
+  no network. **Flag this to Lucy as an option** (it would need its own ADR); do not adopt it
+  silently.
+- **ADR status words:** every ADR's status is one of **Proposed / Accepted / Deprecated /
+  Superseded**, with a date. A replaced ADR is marked "Superseded by <number>"; never erased.
+  The set of all ADRs is the **decision log**. (Iris's four ADRs already follow this.)
+- **Design-system discipline:** keep all tokens (colors, fonts, spacing, breakpoints) in the
+  one `theme.ts` file; never type a raw color into a component. Periodically ask: *"Does this
+  use the theme, or did you type a color straight into the code?"* Material UI ships light and
+  dark themes; components are catalogued at mui.com/material-ui. Write an ADR for design-system
+  choices (Iris has ADR-0002).
+- **Hosting trade-off (why Vercel + Supabase):** the board's self-host-vs-hosted table lands on
+  hosted providers for a solo beginner — they keep the servers running, patch them, and back
+  them up, so Lucy spends her time building, not operating. Secret keys stay on the **web
+  server** (Vercel env vars), never in the browser; Supabase also provides accounts + sign-in.
+
+## 9. Operating reminders for Claude (Week 4)
 
 - Read the existing files first every session: `CLAUDE.md`, all four ADRs, the
   `Iris-requirements-bundle/` (User Requirements, Epics & Features, Build Plan, backlog
