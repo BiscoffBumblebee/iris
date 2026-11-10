@@ -43,14 +43,14 @@ export default function Home() {
           </Typography>
         </Box>
 
-        <Button
-          href="/reflect"
-          variant="contained"
-          size="large"
-          sx={{ alignSelf: "flex-start" }}
-        >
-          Begin
-        </Button>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ alignItems: "flex-start" }}>
+          <Button href="/reflect" variant="contained" size="large">
+            Begin
+          </Button>
+          <Button href="/account" variant="text">
+            Set up a private space (optional)
+          </Button>
+        </Stack>
       </Stack>
     </Container>
   );
