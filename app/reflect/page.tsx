@@ -156,6 +156,9 @@ export default function ReflectPage() {
             <Button variant="contained" size="large" onClick={goToResonance} disabled={!hasEntry}>
               Continue
             </Button>
+            <Button href="/friendships" variant="text">
+              Can a friend really hurt you?
+            </Button>
             <Button href="/" variant="text">
               ← Back home
             </Button>
