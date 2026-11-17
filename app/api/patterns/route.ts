@@ -36,6 +36,21 @@ export async function GET(request: Request) {
       if (!filtered.error) {
         return NextResponse.json({ patterns: filtered.data ?? [] });
       }
+
+      // Only fall through to the unfiltered query when the `in_reflect` column
+      // genuinely isn't there yet — Postgres undefined_column (42703). That is
+      // the sole deploy-ordering case the fallback is meant to cover. For ANY
+      // other error (e.g. a transient statement timeout returned as an error
+      // object, not a throw) we must NOT silently widen /reflect to every
+      // pattern: doing so would surface the heavier browse-only tactics as
+      // in-flow checkboxes right after someone has shared — the exact harm
+      // ADR-0009 / ADR-0010 exist to prevent. Fail loud instead.
+      if (filtered.error.code !== "42703") {
+        return NextResponse.json(
+          { error: filtered.error.message },
+          { status: 500 }
+        );
+      }
     }
 
     const { data, error } = await supabase
