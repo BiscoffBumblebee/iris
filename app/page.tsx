@@ -50,6 +50,9 @@ export default function Home() {
           <Button href="/friendships" variant="text">
             Can a friend really hurt you?
           </Button>
+          <Button href="/library" variant="text">
+            Explore the patterns
+          </Button>
           <Button href="/account" variant="text">
             Set up a private space (optional)
           </Button>
