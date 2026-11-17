@@ -47,7 +47,7 @@ export default function ReflectPage() {
     let active = true;
     (async () => {
       try {
-        const res = await fetch("/api/patterns");
+        const res = await fetch("/api/patterns?surface=reflect");
         const body = await res.json();
         if (!active) return;
         if (!res.ok) {

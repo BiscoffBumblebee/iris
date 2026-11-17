@@ -1,17 +1,19 @@
-# QA — 1.1.1 Combined intake (Use Case → BDD → Test Case)
+# QA — Test Case #1: Combined intake (card 1.1.1)
 
-> This shows the **three artifacts** the lecture lays out side by side, for the one feature, so you
-> can see the whole chain and **run the Test Case yourself**. Use Case = the story (source). BDD =
-> Given/When/Then (feeds the autotests). **Test Case = the manual run you do by hand and record.**
-> This is **manual test case #1 of the two** you submit. (Same structure works as the template for
-> case #2.)
+> **Manual test case #1 of the two** required for Week 5. Written to the **official Tech Fleet
+> "Test Case Scenario Template"** section order (Use Case → Test Case → Pre-Conditions → Steps →
+> Expected Results → Actual Results). The three QA artifacts for this feature are:
+> **Use Case** (the story, below), **BDD** (`features/intake/combined-intake.feature` — feeds the
+> autotests), and this **Test Case** (the manual run). The template's results table is a
+> *failure-only* table; since this run had no failures, that table is empty and we keep a fuller
+> per-step record below it as our own evidence.
 
 ---
 
-## 1) USE CASE  *(the source — not a test itself)*
+## Use Case Scenario Being Tested
 
-**Scenario:** A Confused Friend notes what a friend did and/or how it made them feel, and moves
-into the recognition flow — without being asked to call it "abuse."
+A **Confused Friend** notes what a friend did and/or how it made them feel, and moves into the
+recognition flow — without ever being asked to call it "abuse."
 
 **Happy path**
 1. Opens Iris and goes to the reflect screen.
@@ -27,66 +29,78 @@ into the recognition flow — without being asked to call it "abuse."
 never appear · quick-exits partway through · the pattern library won't load · saving to the device
 fails.
 
-## 2) BDD SCENARIOS  *(Given/When/Then — feed the autotests; they describe, they don't record)*
+## Test Case Scenario Being Tested
 
-Full set in `features/intake/combined-intake.feature`. Two examples:
+The intake flow above, for a **Confused Friend** — tested **with no account** and **with an
+anonymous account** (the privacy rules must hold in both). The core thing under test: each field is
+optional but at least one is required; friendship (not romantic) framing; the word "abuse" never
+appears; the entry is saved **on the device only** and nothing the user types leaves the device.
 
-```gherkin
-Scenario: Entering both what happened and how I felt lets me continue
-  Given I am on the intake screen
-  When I enter what happened and how I felt
-  And I choose to continue
-  Then I am taken to the patterns step
+## Pre-Conditions of the Whole Test Case Scenario
 
-Scenario: Entering nothing keeps me on the screen with a gentle prompt
-  Given I am on the intake screen
-  When I have entered neither what happened nor how I felt
-  Then I cannot continue
-  And I see a gentle message asking me to add at least one
-```
-
-## 3) TEST CASE  *(you run this by hand and record the results)*
-
-**Scenario:** the intake flow above, for a **Confused Friend** — tested **with no account** and
-**with an anonymous account** (the privacy rules must hold in both).
-
-**Pre-conditions**
 - A device with a web browser.
 - The live app open at **https://iris-five-ecru.vercel.app/reflect**.
 - A **made-up** situation to type (never a real person's details).
 - Know where **Quick Exit** is (top-right on every screen).
 
-**Steps to follow:** work down the table, doing each check on the live app.
+## Steps to Complete the Whole Test Case Scenario
 
-**Expected results (pass line):** each field optional but at least one required; friendship (not
-romantic) wording; "abuse" nowhere; entry saved on your device; Quick Exit throughout; nothing you
-type leaves the device.
+1. Enter both what happened and how you felt, then press **Continue**.
+2. Enter a **feeling only** and press Continue.
+3. Enter **what-happened only** and press Continue.
+4. Enter **nothing** and try to continue.
+5. Read the intake, patterns, and reflection screens.
+6. Read the prompts and examples on each screen.
+7. Finish a reflection, then check the entry is kept in the browser's on-device storage.
+   *(no "past entries" screen in MVP#1 — checked in browser storage together)*
+8. Look for **Quick Exit** on each screen.
+9. Watch the network while finishing a reflection, to confirm nothing you typed is sent off the device.
+10. *(optional)* Fire **Quick Exit** mid-entry.
 
-**Results table — _you fill Actual + Pass/Fail_**
+## Expected Results of the Whole Test Case Scenario
 
-| # | Step / check | Input | Expected result | Actual result | Pass/Fail |
-|---|---|---|---|---|---|
-| 1 | Enter both, press Continue | behaviour + feeling | Moves to the patterns step | As expected | ✅ Pass |
-| 2 | Enter **feeling only** | feeling only | Continue works | As expected | ✅ Pass |
-| 3 | Enter **what-happened only** | behaviour only | Continue works | As expected | ✅ Pass |
-| 4 | Enter **nothing** | both blank | Continue disabled + gentle "add at least one" | As expected | ✅ Pass |
-| 5 | Read intake + patterns + reflection | — | "abuse" appears on none of them | As expected | ✅ Pass |
-| 6 | Read prompts & examples | — | Friendship / social wording; nothing romantic | As expected | ✅ Pass |
-| 7 | *(co-check with Claude)* Finish a reflection; entry persists on-device | — | The entry is saved in the browser's on-device storage (no "past entries" screen in MVP#1 — we check storage together) | Entry saved to `localStorage["iris.entries"]` as a linked pair (behaviour + feeling + chosen pattern). Count went 2 → 3. | ✅ Pass |
-| 8 | Look for Quick Exit on each screen | — | Visible + one-tap on every screen | As expected | ✅ Pass |
-| 9 | *(co-check with Claude)* nothing leaves the device | — | No entry content sent over the network; only the pattern list is fetched | Only network calls were the page, static assets, and one **GET** `/api/patterns`. **No POST, no Supabase call, and zero requests containing the typed sentinel phrase.** Entry content never left the device. | ✅ Pass |
-| 10 | *(optional)* Fire Quick Exit mid-entry | — | Leaves the site instantly, nothing left on screen | As expected | ✅ Pass |
+1. Moves to the patterns step.
+2. Continue works (feeling only is enough).
+3. Continue works (behaviour only is enough).
+4. Continue is disabled, with a gentle "add at least one" message.
+5. The word "abuse" appears on none of the screens.
+6. Friendship / social wording throughout; nothing romantic.
+7. The entry is saved in on-device storage as a linked behaviour + feeling (+ chosen pattern) pair.
+8. Quick Exit is visible and one-tap on every screen.
+9. No entry content is sent over the network; only the pattern list is fetched.
+10. Quick Exit leaves the site instantly, with nothing left on screen.
 
-**Pass %: 10 of 10 = 100%** (all rows run, including the optional row 10). **Each failure → a bug
-ticket** (steps to reproduce, expected, actual). No failures, so no bug tickets for 1.1.1.
+## Actual Results
 
-> Rows 5, 6, 8 and 10 you run on your own; rows 7 and 9 need the browser's storage/network tools, so
-> we did those together (run 2026-11-14, live app, made-up "sentinel" scenario).
+**All 10 steps behaved as expected — 10 of 10 passed, 100%. No failures.**
 
-**Evidence (rows 7 & 9, 2026-11-14):** ran a made-up reflection on https://iris-five-ecru.vercel.app
-with a unique sentinel phrase. The entry appeared in `localStorage["iris.entries"]` as a linked
+**Failure Table** *(official template — lists only steps that failed; empty here because none did):*
+
+| Step | What did you do? | What should happen? | What actually did happen? | Notes |
+|------|------------------|---------------------|---------------------------|-------|
+| — | *(no failed steps)* | — | — | Clean run, 2026-11-14 |
+
+**Per-step run record** *(our own fuller evidence, beyond the template):*
+
+| # | Step / check | Expected | Actual | Pass/Fail |
+|---|---|---|---|---|
+| 1 | Enter both, press Continue | Moves to patterns step | As expected | ✅ Pass |
+| 2 | Feeling only | Continue works | As expected | ✅ Pass |
+| 3 | What-happened only | Continue works | As expected | ✅ Pass |
+| 4 | Nothing entered | Continue disabled + gentle prompt | As expected | ✅ Pass |
+| 5 | Read all screens | "abuse" on none | As expected | ✅ Pass |
+| 6 | Read prompts/examples | Friendship wording, nothing romantic | As expected | ✅ Pass |
+| 7 | Finish reflection → storage | Entry saved on-device as a linked pair | Saved to `localStorage["iris.entries"]`; count 2 → 3 | ✅ Pass |
+| 8 | Quick Exit on each screen | Visible + one-tap everywhere | As expected | ✅ Pass |
+| 9 | Nothing leaves the device | No entry content over the network | Only a **GET** `/api/patterns`; no POST, no Supabase, sentinel phrase in **zero** requests | ✅ Pass |
+| 10 | Quick Exit mid-entry | Leaves instantly, nothing left on screen | As expected | ✅ Pass |
+
+**Device-local evidence (steps 7 & 9, 2026-11-14):** ran a made-up reflection on the live app with a
+unique sentinel phrase. The entry appeared in `localStorage["iris.entries"]` as a linked
 behaviour+feeling+pattern pair. The only network calls were the page HTML, static assets, and one
 **GET** `/api/patterns` (the pattern library — a GET with no body). No POST, no Supabase request, and a
 search of the network log for the sentinel phrase returned **zero** matches — so nothing typed left the
-device (ADR-0001 holds). *Evidence state: observed, in Claude's browser pane; re-runnable by repeating
-the steps with devtools open.*
+device (**ADR-0001** holds). *Evidence state: observed, in Claude's browser pane; re-runnable by
+repeating the steps with devtools open.*
+
+**Bug tickets:** none — no failures to raise.
