@@ -7,17 +7,40 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
  * The browser calls THIS route; only this server code talks to Supabase
  * (the "through Vercel" rule, ADR-0003). No user entry content ever passes
  * through here — entries stay on the device (ADR-0001).
+ *
+ * Query param (ADR-0010):
+ *   ?surface=reflect — only patterns flagged for the in-flow /reflect step.
+ *   (omitted)        — every pattern, for the /library browse page.
  */
 
-export async function GET() {
+const COLUMNS =
+  "id, slug, name, framework, framework_element, summary, examples, reflection, consider_next, sort_order";
+
+export async function GET(request: Request) {
   try {
     const supabase = createServerSupabaseClient();
+    const surface = new URL(request.url).searchParams.get("surface");
+
+    // Prefer the in_reflect filter for the in-flow /reflect step. If the
+    // `in_reflect` column isn't present yet (e.g. the ADR-0010 migration hasn't
+    // been applied to Supabase), fall back to all patterns so /reflect — the
+    // core flow — never breaks on deploy ordering. Before the seed migration
+    // runs, "all patterns" is just the three starters anyway.
+    if (surface === "reflect") {
+      const filtered = await supabase
+        .from("patterns")
+        .select(COLUMNS)
+        .eq("in_reflect", true)
+        .order("sort_order", { ascending: true });
+
+      if (!filtered.error) {
+        return NextResponse.json({ patterns: filtered.data ?? [] });
+      }
+    }
 
     const { data, error } = await supabase
       .from("patterns")
-      .select(
-        "id, slug, name, framework, framework_element, summary, examples, reflection, consider_next, sort_order",
-      )
+      .select(COLUMNS)
       .order("sort_order", { ascending: true });
 
     if (error) {
