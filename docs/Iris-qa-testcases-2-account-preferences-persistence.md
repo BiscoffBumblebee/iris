@@ -103,29 +103,31 @@ mechanism works end to end).
 > Table empty. For step 4, open the Supabase **Table Editor → `preferences`** and **screenshot the new
 > row** — that screenshot is the Week 4 "find the new row" evidence.
 
-**Run date:** _______  ·  **Where:** live app (https://iris-five-ecru.vercel.app)  ·  **Result:** ___ / 9
+**Run date:** 2026-11-18  ·  **Where:** live app (https://iris-five-ecru.vercel.app)  ·  **Result:** 9 / 9  ·  **Account used:** "Plump Waffle"
 
 **Failure Table** *(official template — list only steps that FAILED):*
 
 | Step | What did you do? | What should happen? | What actually did happen? | Notes |
 |------|------------------|---------------------|---------------------------|-------|
-|  |  |  |  |  |
+| — | *(no failed steps)* | — | — | Clean live run, 2026-11-18 |
 
 **Per-step run record:**
 
 | # | Step / check | Expected | Actual | Pass/Fail |
 |---|---|---|---|---|
-| 1 | Use reflect/library with no account | Works, no forced login |  |  |
-| 2 | Create a private space | One-tap anonymous account, no form/password |  |  |
-| 3 | Set nickname + save | "Your preferences are saved." |  |  |
-| 4 | Row in Supabase Table Editor | Row present under your account's `user_id` (screenshot it) |  |  |
-| 5 | Return in same browser | Recognised; nickname + region shown again |  |  |
-| 6 | Second account isolation | Can't see the first account's data |  |  |
-| 7 | Nothing written leaves device | Only preferences + auth calls; no entry content |  |  |
-| 8 | Sign out → return | Create-space screen; fresh account on re-create |  |  |
-| 9 | Quick Exit | Clears session, leaves in one tap |  |  |
+| 1 | Use reflect/library with no account | Works, no forced login | As expected | ✅ Pass |
+| 2 | Create a private space | One-tap anonymous account, no form/password | Created account "Plump Waffle"; no form, no password | ✅ Pass |
+| 3 | Set nickname + save | "Your preferences are saved." | Shown | ✅ Pass |
+| 4 | Row in Supabase Table Editor | Row present under your account's `user_id` (screenshot it) | Row found in `preferences`; screenshot saved for submission | ✅ Pass |
+| 5 | Return in same browser | Recognised; nickname + region shown again | Went home then back to the private space; "Plump Waffle" + region remembered (read from DB) | ✅ Pass |
+| 6 | Second account isolation | Can't see the first account's data | Second (private-window) account did not see the first's data | ✅ Pass |
+| 7 | Nothing written leaves device | Only preferences + auth calls; no entry content | Only `auth/v1` + `rest/v1/preferences` calls seen; no entry content | ✅ Pass |
+| 8 | Sign out → return | Create-space screen; fresh account on re-create | Confirmed — could **not** return to the earlier "Curly Noodle" account; a new space is a new account | ✅ Pass |
+| 9 | Quick Exit | Clears session, leaves in one tap | As expected | ✅ Pass |
 
-**Bug tickets:** _(list any raised, or "none")_
+**Bug tickets / enhancements:** No failures. **Enhancement noted during testing:** once a private
+space exists, the home-page button "Set up a private space" should change to "See your private space"
+(it currently stays the same). Tracked separately — not a failure of any step.
 
 ### Dev verification (Claude, 2026-11-17) — supporting evidence
 
