@@ -93,6 +93,42 @@ content** ever leaves the device; **(d)** the account is genuinely **optional**.
 
 ## Actual Results
 
+This feature keeps **two records**: your **live submission run** (fill it in — this is the one for the
+Week 4 "database works" check), and **Claude's dev verification** below it (supporting evidence that the
+mechanism works end to end).
+
+### Live submission run (Lucy) — to fill in
+
+> Run the steps on the **live** app and record what happened. If every step passes, leave the Failure
+> Table empty. For step 4, open the Supabase **Table Editor → `preferences`** and **screenshot the new
+> row** — that screenshot is the Week 4 "find the new row" evidence.
+
+**Run date:** _______  ·  **Where:** live app (https://iris-five-ecru.vercel.app)  ·  **Result:** ___ / 9
+
+**Failure Table** *(official template — list only steps that FAILED):*
+
+| Step | What did you do? | What should happen? | What actually did happen? | Notes |
+|------|------------------|---------------------|---------------------------|-------|
+|  |  |  |  |  |
+
+**Per-step run record:**
+
+| # | Step / check | Expected | Actual | Pass/Fail |
+|---|---|---|---|---|
+| 1 | Use reflect/library with no account | Works, no forced login |  |  |
+| 2 | Create a private space | One-tap anonymous account, no form/password |  |  |
+| 3 | Set nickname + save | "Your preferences are saved." |  |  |
+| 4 | Row in Supabase Table Editor | Row present under your account's `user_id` (screenshot it) |  |  |
+| 5 | Return in same browser | Recognised; nickname + region shown again |  |  |
+| 6 | Second account isolation | Can't see the first account's data |  |  |
+| 7 | Nothing written leaves device | Only preferences + auth calls; no entry content |  |  |
+| 8 | Sign out → return | Create-space screen; fresh account on re-create |  |  |
+| 9 | Quick Exit | Clears session, leaves in one tap |  |  |
+
+**Bug tickets:** _(list any raised, or "none")_
+
+### Dev verification (Claude, 2026-11-17) — supporting evidence
+
 **All 9 steps behaved as expected — 9 of 9 passed, 100%. No failures.**
 
 **Failure Table** *(official template — lists only steps that failed; empty here because none did):*
