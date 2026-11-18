@@ -34,7 +34,7 @@ values
     'being-shut-out',
     'Being shut out',
     'Power and Control Wheel',
-    'Isolation and the silent treatment (reframed for friendship)',
+    'Isolation and the silent treatment',
     'Sometimes a friend uses being left out, or going silent, to let you know you''ve displeased them. You''re not being invited, being ignored in the group, or getting the cold shoulder until you smooth things over. Over time you might work hard to avoid it.',
     array[
       'You''ve been left out of plans after a disagreement',
@@ -66,7 +66,7 @@ values
     'coming-on-strong',
     'Coming on strong',
     'Coercive control',
-    'Intensity and idealising (the warm phase of a cycle)',
+    'Intensity and idealising',
     'Sometimes a friendship feels intense very fast, or very warm right after a rough patch — lots of praise, gifts, or "you''re my best friend, no one gets me like you". It can feel wonderful, and it can also make it harder to step back or say no later.',
     array[
       'Early on, they called you their best friend almost straight away',
