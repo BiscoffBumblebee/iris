@@ -41,7 +41,9 @@ export default function QuickExit() {
         position: "fixed",
         top: 12,
         right: 12,
-        zIndex: (theme) => theme.zIndex.tooltip + 1,
+        // Stays above HelpLink (tooltip + 1) so the safety-critical exit is
+        // never obscured if the two fixed pills collide at narrow widths.
+        zIndex: (theme) => theme.zIndex.tooltip + 2,
         borderRadius: 2,
         fontWeight: 600,
         textTransform: "none",
