@@ -115,11 +115,25 @@ reflects a **saved region**.
 
 ---
 
-## Known gaps (findings logged before the run)
+## Findings to fix after testing
+
+Three findings, all **to be fixed after testing**, per Lucy's call. The first was surfaced by Lucy's live
+run (2026-11-18/19); the other two were designed into the test as known gaps.
+
+### Found during the run (step 2)
+
+3. **The signpost names no real helpline.** The copy offers "a domestic-abuse or support helpline" but
+   names no actual service, so there is no real route to reach. *Evidence:* Lucy's live run — step 2 Fail.
+   The copy at `app/reflect/page.tsx:357` and `app/library/page.tsx:160` is a description, not a named
+   helpline with a number/link. *This is really card 5.3.1 "crisis & safety resources" surfacing early* —
+   the signpost over-promises ahead of that resource existing. *Fix:* name a real, reputable helpline
+   (Lucy chooses which; region- and friendship-appropriate, trauma-informed). This also feeds finding 2
+   (region-localisation) — the real helpline can be chosen per saved region.
+
+### Known gaps (logged before the run)
 
 These two are **intended behaviour that is not built yet**. They are written as scenarios
 (`help-persistent-entry`, `help-localised-by-region`) and as steps 5–6 so the test records them honestly.
-To be **fixed after testing**, per Lucy's call.
 
 1. **Help not reachable from every screen.** The signpost appears only on `/reflect` and `/library`.
    *Evidence (2026-11-18):* `rg -n "helpline|domestic" app/ -g '*.tsx'` → `app/reflect/page.tsx:357`,
