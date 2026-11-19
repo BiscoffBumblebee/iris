@@ -5,6 +5,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import theme from "@/theme";
 import QuickExit from "./components/QuickExit";
+import HelpLink from "./components/HelpLink";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,6 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeProvider theme={theme}>
             {/* CssBaseline applies MUI's sensible CSS resets/defaults */}
             <CssBaseline />
+            {/* A quiet, persistent route to real help on every screen (ADR-0011).
+                Rendered before Quick Exit so keyboard focus order matches the
+                left-to-right visual order (Find a helpline is top-left; WCAG 2.4.3). */}
+            <HelpLink />
             {/* Quick Exit sits on every screen (CLAUDE.md hard constraint) */}
             <QuickExit />
             {children}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
 
@@ -37,6 +37,22 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>(null);
 
+  // Load the signed-in account's own saved preferences. Declared before the
+  // effect that uses it and memoised with useCallback, so the reference is
+  // stable and can sit in the effect's dependency list (no "used before
+  // declaration" hazard). Reads only this account's own row (RLS enforces it).
+  const loadPrefs = useCallback(async (userId: string) => {
+    const { data } = await supabase
+      .from("preferences")
+      .select("nickname, helpline_region")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (data) {
+      setNickname(data.nickname ?? "");
+      setRegion(data.helpline_region ?? "");
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     (async () => {
@@ -55,19 +71,7 @@ export default function AccountPage() {
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, []);
-
-  async function loadPrefs(userId: string) {
-    const { data } = await supabase
-      .from("preferences")
-      .select("nickname, helpline_region")
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (data) {
-      setNickname(data.nickname ?? "");
-      setRegion(data.helpline_region ?? "");
-    }
-  }
+  }, [loadPrefs]);
 
   async function createSpace() {
     setBusy(true);
