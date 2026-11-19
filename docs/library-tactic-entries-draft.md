@@ -40,7 +40,7 @@ these five are the additions, numbered to sit after them.
 - **Name:** Being shut out
 - **Tactic:** exclusion / freeze-outs *(note only — not shown)*
 - **Framework:** Power and Control Wheel
-- **Element:** Isolation and the silent treatment (reframed for friendship)
+- **Element:** Isolation and the silent treatment
 - **What it is:** Sometimes a friend uses being left out, or going silent, to let you know you've displeased them. You're not being invited, being ignored in the group, or getting the cold shoulder until you smooth things over. Over time you might work hard to avoid it.
 - **A few things people notice:**
   - You've been left out of plans after a disagreement
@@ -72,7 +72,7 @@ these five are the additions, numbered to sit after them.
 - **Name:** Coming on strong
 - **Tactic:** love-bombing *(note only — not shown)*
 - **Framework:** Coercive control
-- **Element:** Intensity and idealising (the warm phase of a cycle)
+- **Element:** Intensity and idealising
 - **What it is:** Sometimes a friendship feels intense very fast, or very warm right after a rough patch — lots of praise, gifts, or "you're my best friend, no one gets me like you". It can feel wonderful, and it can also make it harder to step back or say no later.
 - **A few things people notice:**
   - Early on, they called you their best friend almost straight away

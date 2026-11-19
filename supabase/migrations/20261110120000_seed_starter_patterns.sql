@@ -30,7 +30,7 @@ values
     'pulling-you-away',
     'Pulling you away from others',
     'Power and Control Wheel',
-    'Isolation (reframed for friendship)',
+    'Isolation',
     'Sometimes a friendship slowly becomes the main one, as a friend discourages or sours your other connections — not always openly, sometimes through disapproval, jealousy, or needing so much of your time that little is left for anyone else.',
     array[
       'They''re cool or critical about your other friends',
