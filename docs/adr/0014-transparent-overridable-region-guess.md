@@ -22,7 +22,11 @@ Ways to infer a region, and why most are wrong for Iris:
 
 1. **Pre-fill the region with an overridable guess from the host's edge-derived country code** (country-level only). No browser Geolocation API, no permission prompt, no third-party location service, no precise coordinates.
 2. **A saved region always takes precedence over the guess.** The guess only fills in when the user has set nothing.
-3. **Be transparent (Lucy's requirement).** `/help` must tell the user *how* the shown helplines were chosen — "we've guessed your area from your approximate location; you can change it" — with a one-tap way to change or clear it. **Transparency beats silent inference.**
+3. **Be transparent (Lucy's requirement).** Whenever a guess is used, `/help` must show accompanying text that explains, in plain language (~12-year-old reading level):
+   - **why** — so it can show helplines for the user's area;
+   - **how** — it is a *rough, country-level* guess from their internet connection, **not their precise location, and nothing about where they are is tracked or stored**;
+   - **that they can change or clear it** with one tap.
+   Example copy: *"These helplines are for [country]. We guessed that roughly from your internet connection so we could show you local options — it's not your exact location, and nothing is saved. Change this."* The note is **required**, not optional: a guessed region is never shown without it. **Transparency beats silent inference.**
 4. **The universal directory and emergency guidance are always present**, so a wrong guess (VPN, travel) never leaves the user stuck.
 5. **Nothing extra is stored.** The country is derived per-request from the IP the server already sees; it is not persisted unless the user chooses to save it as their region (ADR-0004). No new location data is kept.
 
