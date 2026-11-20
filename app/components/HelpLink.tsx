@@ -9,27 +9,18 @@ import Button from "@mui/material/Button";
  * offer; this is the always-on entry point so help is one tap away without
  * finishing a reflection (closes the "persistent help" gap from Test Case #6).
  *
- * It points to Find a Helpline (findahelpline.com), a free directory that shows
- * confidential helplines for the user's own country — so the route is real in
- * every region without Iris hard-coding or maintaining numbers (ADR-0011).
- *
- * Privacy: it is an ordinary outbound link. It carries no entry content; we open
- * it in a new tab with rel="noopener noreferrer" so the destination gets no
- * referrer and no window.opener, and Iris stays open behind it (ADR-0001).
- * Honest limitation (as with Quick Exit): the destination still lands in the new
- * tab's own browser history — unavoidable for a real external link.
+ * It goes to the in-app /help route (the crisis & safety resources surface,
+ * ADR-0013), which shows Find a Helpline plus the real named lines for the
+ * user's saved region. Keeping it internal means it is region-aware and the user
+ * stays in Iris; /help carries no entry content and nothing is sent (ADR-0001).
  */
-
-const FIND_A_HELPLINE_URL = "https://findahelpline.com";
 
 export default function HelpLink() {
   return (
     <Button
-      href={FIND_A_HELPLINE_URL}
-      target="_blank"
-      rel="noopener noreferrer"
+      href="/help"
       variant="text"
-      aria-label="Find a helpline. Opens a directory of confidential helplines in a new tab."
+      aria-label="Find a helpline. Opens the help and support page."
       sx={{
         position: "fixed",
         top: 12,
