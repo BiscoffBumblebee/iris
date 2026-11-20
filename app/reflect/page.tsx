@@ -14,6 +14,7 @@ import TextField from "@mui/material/TextField";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
+import HelpSignpost from "../components/HelpSignpost";
 
 type Pattern = {
   id: string;
@@ -349,16 +350,7 @@ export default function ReflectPage() {
 
           <Divider />
 
-          <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: "background.paper", border: 1, borderColor: "divider" }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
-              If you&apos;d like to talk to someone
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              You don&apos;t have to face this alone. A domestic-abuse or
-              support helpline can talk things through with you, confidentially —
-              including about friendships, not only romantic relationships.
-            </Typography>
-          </Box>
+          <HelpSignpost />
 
           <Typography variant="caption" color="text.secondary">
             {saved
