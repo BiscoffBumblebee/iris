@@ -9,6 +9,7 @@ import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
+import HelpSignpost from "../components/HelpSignpost";
 
 type Pattern = {
   id: string;
@@ -144,24 +145,7 @@ export default function LibraryPage() {
           </Stack>
         )}
 
-        <Box
-          sx={{
-            p: 2.5,
-            borderRadius: 2,
-            bgcolor: "background.paper",
-            border: 1,
-            borderColor: "divider",
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
-            If you&apos;d like to talk to someone
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            You don&apos;t have to face this alone. A domestic-abuse or support
-            helpline can talk things through with you, confidentially — including
-            about friendships, not only romantic relationships.
-          </Typography>
-        </Box>
+        <HelpSignpost />
 
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ alignItems: "flex-start" }}>
           <Button href="/reflect" variant="contained" size="large">

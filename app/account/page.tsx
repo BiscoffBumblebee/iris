@@ -24,6 +24,7 @@ const REGIONS = [
   { value: "CA", label: "Canada" },
   { value: "AU", label: "Australia" },
   { value: "IE", label: "Ireland" },
+  { value: "EU", label: "Europe (EU)" },
   { value: "OTHER", label: "Somewhere else" },
 ];
 
