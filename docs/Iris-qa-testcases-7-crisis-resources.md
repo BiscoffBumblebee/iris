@@ -85,24 +85,24 @@ sends nothing); and it **still works when the region lookup fails** (no endless 
 > If every step passes, leave the Failure Table empty. Record any failure in both tables and raise a
 > bug ticket.
 
-**Run date:** _______  ·  **Where:** ☐ live (vercel) ☐ local (localhost:3000)  ·  **Result:** ___ / 7
+**Run date:** 2026-11-20  ·  **Where:** ☑ local (localhost:3000)  ·  **Result:** **7 / 7**
 
 **Failure Table** *(official template — list only steps that FAILED):*
 
 | Step | What did you do? | What should happen? | What actually did happen? | Notes |
 |------|------------------|---------------------|---------------------------|-------|
-|  |  |  |  |  |
+| — | (none failed) | | | |
 
-**Per-step run record** *(your own fuller evidence):*
+**Per-step run record** *(Lucy's run, 2026-11-20):*
 
 | # | Step / check | Expected | Actual | Pass/Fail |
 |---|---|---|---|---|
-| 1 | No account / no region | Find a Helpline route shown |  |  |
-| 2 | Saved region (EU) | Named lines (116 006, 116 123) + caveat note |  |  |
-| 3 | Emergency number | Correct for region (EU → 112) |  |  |
-| 4 | "Somewhere else" | Directory only; no other country's numbers |  |  |
-| 5 | No verdict | No verdict / no "you must leave"; help offered |  |  |
-| 6 | Device-local | No entry content sent; only own region read; link leaks nothing |  |  |
-| 7 | Offline | Page still loads; directory + emergency guidance show |  |  |
+| 1 | No account / no region | Find a Helpline route shown | In a private window, `/help` showed the Find a Helpline route + the emergency fallback; no named numbers | **Pass** |
+| 2 | Saved region (EU) | Named lines (116 006, 116 123) + caveat note | With EU saved, `/help` showed 116 006 and 116 123 and the "not switched on in every country" note | **Pass** |
+| 3 | Emergency number | Correct for region (EU → 112) | Showed 112 (now a prominent "In an emergency" callout) | **Pass** |
+| 4 | "Somewhere else" | Directory only; no other country's numbers | Showed the directory only; no other country's numbers | **Pass** |
+| 5 | No verdict | No verdict / no "you must leave"; help offered | No verdict, no "you must leave"; help offered as a choice | **Pass** |
+| 6 | Device-local | No entry content sent; only own region read; link leaks nothing | Only the `helpline_region` read; nothing written was sent; "Visit their website" leaked nothing | **Pass** |
+| 7 | Offline | Page still loads; directory + emergency guidance show | With the region lookup blocked, `/help` still loaded (no spinner hang) with the directory + emergency callout | **Pass** |
 
-**Bug tickets:** _(list any raised, or "none")_
+**Bug tickets:** none. *(UX note raised during the run — the emergency line was too easy to miss — was fixed in this branch: it is now a prominent "In an emergency" callout.)*
