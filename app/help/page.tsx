@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { REGION_HELP, FIND_A_HELPLINE_URL, type RegionHelp, type Helpline } from "./helplines";
 
@@ -49,6 +49,26 @@ function HelplineCard({ line }: { line: Helpline }) {
           Visit their website
         </Button>
       )}
+    </Box>
+  );
+}
+
+/** A prominent, quick-to-find emergency callout (Lucy's QA note, TC#7). */
+function EmergencyCallout({ children }: { children: ReactNode }) {
+  return (
+    <Box
+      sx={{
+        p: 2,
+        borderRadius: 2,
+        border: 2,
+        borderColor: "error.main",
+        bgcolor: "background.paper",
+      }}
+    >
+      <Typography variant="subtitle2" component="h2" sx={{ fontWeight: 700, color: "error.main", mb: 0.25 }}>
+        In an emergency
+      </Typography>
+      <Typography variant="body1">{children}</Typography>
     </Box>
   );
 }
@@ -135,19 +155,27 @@ export default function HelpPage() {
                 {regionHelp.note}
               </Typography>
             )}
-            <Typography variant="body2">
+            <EmergencyCallout>
               If you or someone else is in immediate danger, call{" "}
-              <strong>{regionHelp.emergency}</strong>.
-            </Typography>
+              <Box component="strong" sx={{ fontSize: "1.2rem" }}>
+                {regionHelp.emergency}
+              </Box>
+              .
+            </EmergencyCallout>
           </>
         ) : (
-          <Typography variant="body2" color="text.secondary">
-            Save a region on your <Link href="/account">private space</Link> to
-            see named helplines for your country — or use Find a Helpline above,
-            which works anywhere. In an emergency, call your local emergency
-            number (112 in the EU, 999 in the UK &amp; Ireland, 911 in the US
-            &amp; Canada, 000 in Australia).
-          </Typography>
+          <>
+            <Typography variant="body2" color="text.secondary">
+              Save a region on your <Link href="/account">private space</Link> to
+              see named helplines for your country — or use Find a Helpline above,
+              which works anywhere.
+            </Typography>
+            <EmergencyCallout>
+              Call your local emergency number — <strong>112</strong> in the EU,{" "}
+              <strong>999</strong> in the UK &amp; Ireland, <strong>911</strong> in
+              the US &amp; Canada, <strong>000</strong> in Australia.
+            </EmergencyCallout>
+          </>
         )}
 
         {/* Privacy reassurance, consistent with the rest of the app. */}
