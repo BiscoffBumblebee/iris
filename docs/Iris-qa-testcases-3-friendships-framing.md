@@ -79,27 +79,27 @@ re-reachable**; and it is **static** — nothing is stored or sent.
 > If every step passes, leave the Failure Table empty. Record any failure in both tables and raise a
 > bug ticket.
 
-**Run date:** _______  ·  **Where:** live app (https://iris-five-ecru.vercel.app)  ·  **Result:** ___ / 10
+**Run date:** 2026-11-20/21  ·  **Where:** live app (https://iris-five-ecru.vercel.app)  ·  **Result:** **10 / 10**
 
 **Failure Table** *(official template — list only steps that FAILED):*
 
 | Step | What did you do? | What should happen? | What actually did happen? | Notes |
 |------|------------------|---------------------|---------------------------|-------|
-|  |  |  |  |  |
+| — | (none failed) | | | |
 
-**Per-step run record** *(your own fuller evidence):*
+**Per-step run record** *(Lucy's run, 2026-11-20/21):*
 
 | # | Step / check | Expected | Actual | Pass/Fail |
 |---|---|---|---|---|
-| 1 | Begin vs secondary link | Begin → /reflect; framing is a separate link |  |  |
-| 2 | Heading + opening lines | "Friends can hurt you too"; small things over time |  |  |
-| 3 | Examples + small print | "some people" phrasing; "not about any one friend" |  |  |
-| 4 | Reassurance | Questioning is reasonable, not betrayal |  |  |
-| 5 | No verdict / no push | Never says it's your friendship; no forced step |  |  |
-| 6 | Search for "abuse" | Word appears nowhere |  |  |
-| 7 | Buttons | Go to /reflect and home; not forced |  |  |
-| 8 | Reachable from /reflect | A quiet link back to the framing |  |  |
-| 9 | Quick Exit | Visible, one-tap, leaves instantly |  |  |
-| 10 | Network (optional) | Static; nothing about you sent |  |  |
+| 1 | Begin vs secondary link | Begin → /reflect; framing is a separate link | Begin went to /reflect; framing was a separate secondary link | **Pass** |
+| 2 | Heading + opening lines | "Friends can hurt you too"; small things over time | Heading and opening lines as expected | **Pass** |
+| 3 | Examples + small print | "some people" phrasing; "not about any one friend" | Examples phrased as "some people"; small-print disclaimer present | **Pass** |
+| 4 | Reassurance | Questioning is reasonable, not betrayal | Reassurance present | **Pass** |
+| 5 | No verdict / no push | Never says it's your friendship; no forced step | No verdict; no forced next step | **Pass** |
+| 6 | Search for "abuse" | Word appears nowhere | "abuse"/"abusive" appeared nowhere | **Pass** |
+| 7 | Buttons | Go to /reflect and home; not forced | Buttons went to /reflect and home | **Pass** |
+| 8 | Reachable from /reflect | A quiet link back to the framing | Framing reachable again from /reflect | **Pass** |
+| 9 | Quick Exit | Visible, one-tap, leaves instantly | Quick Exit visible and left the site instantly | **Pass** |
+| 10 | Network (optional) | Static; nothing about you sent | Network showed only same-origin page/asset requests; nothing sent | **Pass** |
 
-**Bug tickets:** _(list any raised, or "none")_
+**Bug tickets:** none.
