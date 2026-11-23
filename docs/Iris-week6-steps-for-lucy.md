@@ -147,8 +147,13 @@ Week 6 reuses your Week 4 repo, and the pentest's security tests belong in the p
 built yet. So it's worth keeping these in view:
 
 **From Week 5 (not finished):**
-1. **Run two manual test cases** yourself on the live app: **TC#5** (friendship examples) and
-   **TC#6** (signposting re-run — all 8 should pass). Confirm **TC#4** (tactic library) status.
+1. **Run the real 2.1.1 (TC#4) tactic-library test** and **TC#6** (5.1.1 signposting re-run — all 8
+   should pass) yourself on the live app.
+   > **Heads-up (found 2026-11-23): run 2.1.1, not 2.2.1.** The test case that was on your **2.1.1**
+   > Kanban card was actually the **2.2.1 "friendship examples"** test — so that 8/8 run is really
+   > **TC#5 (2.2.1), which is now done.** I moved it onto the 2.2.1 card where it belongs. The catch:
+   > **2.1.1 itself hasn't been tested.** It's still marked Done on the board, but its real test
+   > (`docs/Iris-qa-testcases-4-tactic-library.md`) needs running — so that's the one to do.
 2. **Build the CI/CD pipeline** — the big Week 5 deliverable, **not started yet**. GitHub Actions,
    at least 3 checks that really block, runs on every push.
 3. **Gate-check your Week 1 Claude Skills** (accessibility-check, security-check, ux-check — they're

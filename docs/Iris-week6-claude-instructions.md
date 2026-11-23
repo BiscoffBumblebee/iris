@@ -201,8 +201,15 @@ From the Week 4 & 5 hand-off §5 (dated 2026-11-21). **None of this is Week 6, b
 the same repo and the pipeline is where Week 6's security checks live — so track it.**
 
 **Week 5 (Enterprise QA + CI/CD) — not finished:**
-1. **Run pending manual test cases** (Lucy runs, not Claude): **TC#5 (2.2.1** friendship examples)
-   and **TC#6 (5.1.1** signposting re-run — all 8 should pass). **Confirm TC#4 (2.1.1)** run status.
+1. **Run pending manual test cases** (Lucy runs, not Claude): **TC#4 (2.1.1** tactic library — see the
+   mix-up note) and **TC#6 (5.1.1** signposting re-run — all 8 should pass).
+   > **⚠️ TC#4 / TC#5 Kanban mix-up (found 2026-11-23).** The BDD + Test Case pasted on the **2.1.1**
+   > Kanban card were actually **2.2.1's** "friendship examples" test (the `@usecase:examples-*`
+   > scenarios / "count the examples per pattern" steps). So the 8/8 run recorded there is really
+   > **TC#5 (2.2.1) — now done**, not TC#4. The content has been **moved to the 2.2.1 card**.
+   > **TC#4 (2.1.1 tactic-library content) has NOT been run** — its real test case is
+   > `docs/Iris-qa-testcases-4-tactic-library.md`; run it on the live app. 2.1.1 shows **Done** on the
+   > board but its own test is unrun, so **re-confirm 2.1.1's status** before submitting.
 2. **Build the CI/CD pipeline** — the big outstanding Week 5 deliverable; **not started.** Wire
    `features/*.feature` into **GitHub Actions** as a **blocking gate**; write the testing/CI ADR
    *with* the build. (≥3 new CI checks; must genuinely fail on a deliberate break; runs on every
@@ -223,6 +230,23 @@ the same repo and the pipeline is where Week 6's security checks live — so tra
    may Claude generate a repo `SUBMISSION.md` from her finished content.
 
 ---
+
+## 7a. MVP #1 build scope (decided 2026-11-23)
+
+Lucy chose **recognition core only** for the remaining MVP #1 build: finish E1 — **1.3.1**
+(non-verdict recognition summary; the strong "over time" reframe stays deferred to E3 per ADR-0009),
+then **1.1.2** last (Lucy's standing "park until everything else is built + tested" instruction). The
+two E2 "Should" tickets (2.3.1, 2.3.2) are optional extras. **E3 (over-time / pattern log), E4
+(explore & decide), and the E5 extras (5.2.1, 5.1.2) are deferred to Release 2** — they move past
+recognition into logging / deciding / acting, and the Build Plan itself flags E3's MVP inclusion as
+an open question.
+
+> **Gated reminder — ask about expanding scope.** If Lucy is moving faster than expected, or has
+> spare time once Weeks 4–6 are submitted, **ask her whether to expand MVP #1 to "core + support"
+> (add E5: 5.2.1, 5.1.2) or the full Phase 2 surface (add E3 + E4)**. Rough pace estimate (2026-11-23,
+> at her recent ~1 ticket/active-day pace): core-only ~3–7 active days; core + support ~1–2 weeks;
+> full Phase 2 ~3–5 weeks (E3/E4 are heavy — new on-device data model, timeline, reflection space).
+> Do **not** expand scope without her explicit say-so.
 
 ## 8. Working rules the agent MUST follow (unchanged from Weeks 4–5; still binding)
 
