@@ -36,6 +36,9 @@ export default function LibraryPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [patterns, setPatterns] = useState<Pattern[]>([]);
+  // When arriving from a "read more" link (/library#slug, card 1.1.2), scroll to and
+  // briefly highlight that pattern once the list has loaded.
+  const [highlighted, setHighlighted] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -59,6 +62,30 @@ export default function LibraryPage() {
       active = false;
     };
   }, []);
+
+  // After the list renders, honour a #slug in the URL: scroll to that entry and
+  // highlight it for a moment so the reader can see where they landed.
+  useEffect(() => {
+    if (loading || patterns.length === 0) return;
+    const slug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    if (!slug || !patterns.some((p) => p.slug === slug)) return;
+    const el = document.getElementById(slug);
+    if (!el) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    // Defer the highlight state into a rAF callback so we don't call setState
+    // synchronously inside the effect body (react-hooks/set-state-in-effect); the
+    // scroll above still fires immediately, so arrival is visually unchanged.
+    let clearTimer: ReturnType<typeof setTimeout>;
+    const raf = requestAnimationFrame(() => {
+      setHighlighted(slug);
+      clearTimer = setTimeout(() => setHighlighted(null), 2500);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(clearTimer);
+    };
+  }, [loading, patterns]);
 
   return (
     <Container component="main" maxWidth="sm" sx={{ flex: 1, py: 8 }}>
@@ -92,13 +119,16 @@ export default function LibraryPage() {
             {patterns.map((p) => (
               <Box
                 key={p.slug}
+                id={p.slug}
                 component="article"
                 sx={{
                   p: 2.5,
                   borderRadius: 2,
                   bgcolor: "background.paper",
                   border: 1,
-                  borderColor: "divider",
+                  borderColor: highlighted === p.slug ? "primary.main" : "divider",
+                  scrollMarginTop: 72,
+                  transition: "border-color 0.3s ease",
                 }}
               >
                 <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 600 }}>
