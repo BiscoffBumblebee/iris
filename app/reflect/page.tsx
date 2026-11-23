@@ -342,6 +342,18 @@ export default function ReflectPage() {
                         {p.consider_next}
                       </Typography>
                     )}
+                    {/* Card 1.1.2: a quiet link from a recognised pattern to its full
+                        library entry. No automated match (deferred to T13); this is the
+                        library-links half, unblocked by the /library build (ADR-0010). */}
+                    <Button
+                      href={`/library#${p.slug}`}
+                      variant="text"
+                      size="small"
+                      aria-label={`Read more about ${p.name} in the library`}
+                      sx={{ mt: 1.5, px: 0, justifyContent: "flex-start" }}
+                    >
+                      Read more about this in the library
+                    </Button>
                   </Box>
                 ))}
               </Stack>
