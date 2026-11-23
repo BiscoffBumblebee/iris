@@ -1,0 +1,88 @@
+name: CI
+
+# Week 5 Enterprise QA + CI/CD pipeline (ADR-0016). Runs on every push and PR.
+# Four blocking jobs — lint, build, security, accessibility. A red check means
+# "do not merge" (the repo is on GitHub's free plan, so branch protection isn't
+# available; the convention is: the team doesn't merge red).
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (ESLint + jsx-a11y)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  build:
+    name: Build (type-check + production build)
+    runs-on: ubuntu-latest
+    # NEXT_PUBLIC_* vars are inlined into the client bundle at build time, so the
+    # build needs them present. These are PLACEHOLDERS — the build compiles, it
+    # makes no real Supabase calls — so no real credentials live in CI.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-build-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  security:
+    name: Security (audit + secret scan + header/sink guard)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history so git grep scans all tracked files
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      # SEC-8: fail the build on a high/critical dependency vulnerability.
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+      # SEC-8: fail if an obvious secret is committed. The Supabase ANON /
+      # publishable key is public by design (don't flag it); service-role keys
+      # and private keys are not.
+      - name: Secret scan
+        run: |
+          if git grep -nIE 'service_role|sb_secret_|-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . ':(exclude)*.example'; then
+            echo "::error::Possible secret found in a tracked file — do not commit secrets."
+            exit 1
+          fi
+          echo "No obvious secrets found."
+      # SEC-1, SEC-2, SEC-5: required security headers present + no XSS sinks.
+      # This is the deliberate-break gate (remove a header -> this fails).
+      - name: Header + sink guard
+        run: npm run security:check
+
+  accessibility:
+    name: Accessibility (WCAG 2.2 code slice — jsx-a11y)
+    runs-on: ubuntu-latest
+    # The code-checkable slice of the Week 1 accessibility-check skill: the
+    # jsx-a11y rules enforced as errors. The screen-reader / assistive-tech pass
+    # stays a human HANDOFF (the skill's code-vs-human boundary; ADR-0016).
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
