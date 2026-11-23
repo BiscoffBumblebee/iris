@@ -67,7 +67,15 @@ export default function LibraryPage() {
   // highlight it for a moment so the reader can see where they landed.
   useEffect(() => {
     if (loading || patterns.length === 0) return;
-    const slug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    let slug: string;
+    try {
+      // A malformed fragment (e.g. "#%") makes decodeURIComponent throw; an
+      // uncaught throw here would unmount the tree and blank the page, so treat
+      // an undecodable hash the same as no hash — just don't highlight.
+      slug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    } catch {
+      return;
+    }
     if (!slug || !patterns.some((p) => p.slug === slug)) return;
     const el = document.getElementById(slug);
     if (!el) return;
