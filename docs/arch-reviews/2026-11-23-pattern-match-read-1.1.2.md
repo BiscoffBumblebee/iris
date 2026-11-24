@@ -46,3 +46,12 @@
 
 Low-risk, additive change consistent with ADR-0001/0007/0009/0010/0015. No architectural concerns.
 Proceed to build-verify + manual test; safe to PR once the local build passes.
+
+## Post-deploy follow-up (2026-11-24)
+
+Manual TC#9 (run by Lucy) scored **7/9**: the two deep-link *scroll* cases failed — opening a link in
+a new/background tab (**BUG-1**) and editing the `#slug` in the address bar on an already-open page
+(**BUG-2**). Core acceptance (each recognised pattern links to its entry; same-tab click works)
+passed. Fixed in `app/library/page.tsx` by re-running the scroll on `hashchange` and on
+`visibilitychange`→visible, with a guard against re-scrolling on every tab refocus. No change to the
+device-local / no-sink assessment above. Awaiting deploy + re-run of steps 3 & 5, then 1.1.2 → Done.

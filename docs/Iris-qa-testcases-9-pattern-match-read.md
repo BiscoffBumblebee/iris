@@ -75,30 +75,72 @@ The **library links** from the reflection summary, for a **Confused Friend**. Co
 
 ## Actual Results
 
-> **Fill this in as you run it (Lucy).** For each step, note what actually happened and mark
-> Pass/Fail. If every step passes, leave the Failure Table empty. Record any failure in both tables
-> and raise a bug ticket.
+**Run date:** 2026-11-24 · **Where:** live app (https://iris-five-ecru.vercel.app) · **Result:** 7 / 9 (run by Lucy)
 
-**Run date:** _______ · **Where:** live app (https://iris-five-ecru.vercel.app) · **Result:** ___ / 9
+> Steps 3 and 5 failed — both deep-link *scroll* bugs (BUG-1, BUG-2 below). The core acceptance (each
+> recognised pattern links to its entry; the normal same-tab click opens it) **passed**. Fix committed
+> to `app/library/page.tsx` on 2026-11-24; **re-run steps 3 & 5 after the next deploy**, then move
+> 1.1.2 → Done at 9/9.
 
 **Failure Table** *(official template — list only steps that FAILED):*
 
 | Step | What did you do? | What should happen? | What actually did happen? | Notes |
 | --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+| 3 | Opened a pattern's "read more" link in a **new tab** | Library opens scrolled to that pattern's entry | Library opened but did not scroll to the entry | New/background tab; same-tab click works → BUG-1 |
+| 5 | **Edited the address bar** to `/library#<slug>` on the open library page | Page scrolls to + highlights that entry | No scroll; only same-tab click-through (3 starter patterns) scrolls | Hash change without reload → BUG-2 |
 
 **Per-step run record:**
 
 | # | Step / check | Expected | Actual | Pass/Fail |
 | --- | --- | --- | --- | --- |
-| 1 | Mark patterns → reach summary | Summary lists marked patterns |  |  |
-| 2 | "Read more" link present | A library link on each recognised pattern |  |  |
-| 3 | Link opens the right entry | Library opens at that pattern, scrolled into view |  |  |
-| 4 | A different link | Lands on that other pattern's entry |  |  |
-| 5 | Direct deep link | `/library#<slug>` scrolls to + highlights that entry |  |  |
-| 6 | Nothing-marked summary | No links; "that's okay" message shows |  |  |
-| 7 | Not automated | Nothing pre-ticked; only what you mark appears |  |  |
-| 8 | No verdict | No verdict/label/score about your friend |  |  |
-| 9 | Device-local | No entry content sent when following a link |  |  |
+| 1 | Mark patterns → reach summary | Summary lists marked patterns | Summary listed the marked patterns | ✅ Pass |
+| 2 | "Read more" link present | A library link on each recognised pattern | Link present on each | ✅ Pass |
+| 3 | Link opens the right entry | Library opens at that pattern, scrolled into view | New tab: library opened but didn't scroll to the entry | 🚫 Fail (BUG-1) |
+| 4 | A different link | Lands on that other pattern's entry | Correct entry via same-tab click | ✅ Pass |
+| 5 | Direct deep link | `/library#<slug>` scrolls to + highlights that entry | Address-bar edit didn't scroll; only same-tab click-through (3 starters) worked | 🚫 Fail (BUG-2) |
+| 6 | Nothing-marked summary | No links; "that's okay" message shows | No links; message shown | ✅ Pass |
+| 7 | Not automated | Nothing pre-ticked; only what you mark appears | Nothing pre-ticked | ✅ Pass |
+| 8 | No verdict | No verdict/label/score about your friend | None | ✅ Pass |
+| 9 | Device-local | No entry content sent when following a link | Only page/assets + GET /api/patterns | ✅ Pass |
 
-**Bug tickets:** *(list any raised, or "none")*
+**Bug tickets:**
+
+**BUG-1 — Library deep link doesn't scroll when opened in a new/background tab.**
+*Steps to reproduce:* on the reflection summary, right-click a "read more about this in the library"
+link → Open in new tab. *Expected:* the library opens scrolled to that pattern's entry. *Actual:* the
+library opens at the top; no scroll. *Cause:* `scrollIntoView` is a no-op in a backgrounded tab and
+nothing re-ran it on focus. *Severity:* Low (same-tab click works; deep-link robustness only).
+*Fix (2026-11-24):* re-run the scroll on `visibilitychange` when the tab becomes visible
+(`app/library/page.tsx`). *Status:* fixed in code; awaiting deploy + re-test.
+
+**BUG-2 — Editing the `/library#slug` hash on an already-open library page doesn't scroll.**
+*Steps to reproduce:* open `/library`, then change the `#slug` in the address bar and press Enter.
+*Expected:* the page scrolls to and highlights that entry. *Actual:* nothing happens (no reload, no
+scroll). *Cause:* no `hashchange` listener; the scroll only ran on first load. *Severity:* Low.
+*Fix (2026-11-24):* add a `hashchange` listener that re-scrolls (`app/library/page.tsx`). *Status:*
+fixed in code; awaiting deploy + re-test.
+
+---
+
+## Re-test (confirmation, post-fix) — run after the fix deploys
+
+> **Why a separate, smaller table:** the 7/9 run above is the permanent record and stays as-is.
+> This is a **confirmation re-test** — re-run only the two failed steps plus a quick sanity check of
+> the step the fix is nearest to, against the **fixed, deployed** build. Automated regression cover
+> for both bugs now lives in `features/reflect/pattern-match-read.feature`
+> (`@usecase:match-deep-link-new-tab`, `@usecase:match-deep-link-hash-change`).
+>
+> **Pre-condition:** PR for `fix/library-deep-link-scroll` merged and live on
+> https://iris-five-ecru.vercel.app (headers deploy ~1–2 min after merge).
+
+**Re-test date:** _______ · **Build/commit:** _______ · **Result:** ___ / 4
+
+| # | Re-test step | Expected | Actual | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 2′ | Sanity: "read more" link still present on each recognised pattern (fix didn't break rendering) | A library link on each recognised pattern | | |
+| 3′ | **BUG-1** — open a "read more" link in a **new tab**, then switch to that tab | On becoming visible, the library scrolls to + highlights that pattern's entry | | |
+| 5′ | **BUG-2** — on an open `/library`, **edit the address-bar `#slug`** to a different pattern and press Enter | Page scrolls to + highlights that entry, with **no reload** | | |
+| R | Regression: same-tab click still works, and tabbing away + back does **not** re-scroll after you've scrolled off yourself | Same-tab click lands on the entry; no annoying re-scroll on refocus | | |
+
+**On pass:** mark **BUG-1** and **BUG-2** *Verified fixed (date + commit)*, set TC#9 to **9/9**, and move
+card **1.1.2 → Done**. **On fail:** reopen the relevant bug ticket with the new Actual result.
