@@ -50,3 +50,33 @@ Feature: Browse the recognition pattern library
     Given I am reading the library
     When I need to leave immediately
     Then the Quick Exit control is visible and one tap leaves the site
+
+  # --- Added 2026-11-23 to fully mirror manual Test Case #4 (docs/Iris-qa-testcases-4-tactic-library.md) ---
+
+  @audience:confused-friend @usecase:library-entry @category:happy @quality:functional @severity:medium
+  Scenario: The library is reachable from the home screen
+    Given I am on the home screen
+    When I choose "Explore the patterns"
+    Then the library opens
+
+  @audience:confused-friend @usecase:library-card-detail @category:happy @quality:functional @severity:medium
+  Scenario: Each pattern shows its examples and the framework element it traces to
+    Given patterns have been seeded
+    When I read a pattern in the library
+    Then it shows the specific framework element it is grounded in
+    And it shows a few concrete "things people notice" examples
+    And it shows a short "what it is" summary written for friendships
+
+  @audience:confused-friend @usecase:library-help-signpost @category:happy @quality:functional @severity:medium
+  Scenario: A calm helpline signpost is present in the library
+    Given I am reading the library
+    Then a quiet "if you'd like to talk to someone" helpline signpost is shown
+    And it is offered as a choice, never a command
+
+  @audience:confused-friend @usecase:library-next-steps @category:happy @quality:functional @severity:low
+  Scenario: The library offers onward routes without forcing one
+    Given I am reading the library
+    When I look at the actions at the end of the page
+    Then I can choose to think something through, which goes to the reflect flow
+    And I can choose to go back home
+    And neither route is forced on me
