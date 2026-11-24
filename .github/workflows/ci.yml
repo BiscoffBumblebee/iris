@@ -59,10 +59,17 @@ jobs:
         run: npm audit --audit-level=high
       # SEC-8: fail if an obvious secret is committed. The Supabase ANON /
       # publishable key is public by design (don't flag it); service-role keys
-      # and private keys are not.
+      # and private keys are not. We match secret VALUES, not mentions, so a doc
+      # or comment that merely names these tokens does not trip the gate:
+      #   - sb_secret_ followed by real key chars (the secret-key prefix; the
+      #     public key is sb_publishable_, which is intentionally not matched)
+      #   - a SERVICE_ROLE_KEY set to a JWT (eyJ…)
+      #   - a PEM private-key block
+      # The workflow file itself is excluded: it must contain these patterns to
+      # define them, which would otherwise be a guaranteed self-match.
       - name: Secret scan
         run: |
-          if git grep -nIE 'service_role|sb_secret_|-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . ':(exclude)*.example'; then
+          if git grep -nIE 'sb_secret_[A-Za-z0-9]{8,}|SERVICE_ROLE_KEY.*eyJ|-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . ':(exclude)*.example' ':(exclude).github/workflows/*'; then
             echo "::error::Possible secret found in a tracked file — do not commit secrets."
             exit 1
           fi
