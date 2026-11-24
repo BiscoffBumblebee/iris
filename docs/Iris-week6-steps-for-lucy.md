@@ -147,8 +147,9 @@ Week 6 reuses your Week 4 repo, and the pentest's security tests belong in the p
 built yet. So it's worth keeping these in view:
 
 **From Week 5 (not finished):**
-1. **Run the real 2.1.1 (TC#4) tactic-library test** and **TC#6** (5.1.1 signposting re-run — all 8
-   should pass) yourself on the live app.
+1. **Run the real 2.1.1 (TC#4) tactic-library test** (not yet run) and **TC#9** (the 1.1.2
+   pattern-match test, after its build + deploy) yourself on the live app. *(TC#6 for 5.1.1 and TC#8
+   for 1.3.1 are done.)*
    > **Heads-up (found 2026-11-23): run 2.1.1, not 2.2.1.** The test case that was on your **2.1.1**
    > Kanban card was actually the **2.2.1 "friendship examples"** test — so that 8/8 run is really
    > **TC#5 (2.2.1), which is now done.** I moved it onto the 2.2.1 card where it belongs. The catch:

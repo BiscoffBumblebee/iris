@@ -193,15 +193,6 @@ deliverable and is literally security. So:
   but the two challenges reinforce each other — surface the efficient order rather than doing Week 5
   and Week 6 security work twice.
 
-> **Gated reminder — revisit PR Auto-fix once the pipeline is built.** As of 2026-11-23 the repo has
-> **no GitHub Actions CI** (`.github/workflows` doesn't exist; the only PR checks are Vercel's deploy +
-> preview-comment integrations). So the Code-app **Auto-fix** PR-watcher — which wakes Claude on failing
-> CI checks, merge conflicts, and review comments — has nothing meaningful to act on and is
-> **deliberately left OFF** (decided with Lucy on PR #8). **Once the Week 5 CI/CD pipeline exists** (≥3
-> blocking checks that can genuinely fail), **remind Lucy to reconsider turning Auto-fix ON** for Iris
-> PRs — that's when an app watching CI earns its keep, especially when she's away. It stays her call
-> (she reviews and sets Done), and it never implies auto-merge.
-
 ---
 
 ## 7. Leftover work from previous weeks (carry forward; confirm status with Lucy each session)
@@ -211,7 +202,9 @@ the same repo and the pipeline is where Week 6's security checks live — so tra
 
 **Week 5 (Enterprise QA + CI/CD) — not finished:**
 1. **Run pending manual test cases** (Lucy runs, not Claude): **TC#4 (2.1.1** tactic library — see the
-   mix-up note) and **TC#6 (5.1.1** signposting re-run — all 8 should pass).
+   mix-up note; 10 steps, `docs/Iris-qa-testcases-4-tactic-library.md`, **not yet run**) and
+   **TC#9 (1.1.2** pattern-match read, after its build + deploy). **TC#6 (5.1.1) and TC#8 (1.3.1) have
+   passed** and those cards are Done.
    > **⚠️ TC#4 / TC#5 Kanban mix-up (found 2026-11-23).** The BDD + Test Case pasted on the **2.1.1**
    > Kanban card were actually **2.2.1's** "friendship examples" test (the `@usecase:examples-*`
    > scenarios / "count the examples per pattern" steps). So the 8/8 run recorded there is really
@@ -272,8 +265,7 @@ an open question.
 - **Git:** branch first when on `main`; commit/push only when Lucy asks. End commits with
   `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>` and the session line; PR descriptions
   with the Claude Code footer. Use `gh` for PRs; after opening, bind + check CI; never auto-merge
-  unless asked. **PR Auto-fix watcher stays OFF until the CI/CD pipeline exists** — see the §6 gated
-  reminder.
+  unless asked.
 - **Defensive only.** This is white-hat testing of Lucy's own app. Review, find, document, and give
   safe reproduction + fixes. **Do not** write exploits, malware, or attack tooling, and don't run a
   real DoS/load test against the **live** app — use a copy and get approval (board 4327:10094).

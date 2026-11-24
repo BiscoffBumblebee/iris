@@ -13,6 +13,9 @@
   the E5 extras (5.1.2, 5.2.1) are deferred to Release 2.**
 - **1.1.2 is the only brand-new code this session** and is **built but not yet build-verified,
   committed, deployed, or manual-tested.** Everything else is either already live or docs.
+- **Two manual tests remain UN-RUN before the core is fully Done:** **TC#4** (2.1.1 tactic library —
+  card is in **Testing**, test file unfilled) and **TC#9** (1.1.2 — after deploy). **TC#6** (5.1.1)
+  and **TC#8** (1.3.1) passed; those cards are **Done**. (Do not record 2.1.1 as tested/Done yet.)
 - A **large uncommitted stack** sits in the working tree (see §4). Lucy commits/pushes herself —
   Claude cannot run git here (no `device_bash`).
 
@@ -66,11 +69,16 @@
 3. Run **Test Case #9** (`docs/Iris-qa-testcases-9-pattern-match-read.md`) on the live app.
 4. Move 1.1.2 **Blocked → Testing → Done** on her sign-off.
 
-**Board housekeeping:** move 1.3.1 / 2.1.1 / 5.1.1 → Done (TC#4, TC#6, TC#8 all passed); label the
-E3/E4/E5-extra cards **"Release 2"**; delete the stray empty card in the **Requirements** column.
+**Board housekeeping:** 1.1.1, 1.2.1, 1.3.1, 2.2.1, 5.1.1, 5.3.1 are already **Done** (includes TC#6
+and TC#8, which passed). Label the E3/E4/E5-extra cards **"Release 2"**; delete the stray empty card
+in the **Requirements** column.
 
-**Still pending for 2.1.1:** its *real* tactic-library test (`docs/Iris-qa-testcases-4-tactic-library.md`)
-— the 8/8 that was mislabelled belonged to 2.2.1. Run 2.1.1's own test before calling it Done.
+**Two manual tests remain UN-RUN:**
+- **TC#4 — 2.1.1 tactic library** (`docs/Iris-qa-testcases-4-tactic-library.md`, 10 steps): currently
+  **unfilled / not run**; 2.1.1 sits in **Testing**. The mislabelled **8/8 was 2.2.1's** test, not
+  this one — run 2.1.1's own test before moving it to Done.
+- **TC#9 — 1.1.2 pattern-match read** (`docs/Iris-qa-testcases-9-pattern-match-read.md`): run after
+  the 1.1.2 build-verify + deploy above.
 
 ## 4. Uncommitted working-tree stack (for Lucy's next commit)
 
