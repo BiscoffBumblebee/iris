@@ -1,0 +1,88 @@
+# QA — Test Case #10: CI/CD security + quality pipeline (Week 5, ADR-0016)
+
+> **Manual test case for the Week 5 pipeline.** Written to the Tech Fleet "Test Case Scenario
+> Template" order. The three QA artifacts for this work are: **Use Case** (below), **BDD**
+> (`features/security/security-headers.feature`), and this **Test Case** (the manual run).
+>
+> **Decision + build:** ADR-0016 and `docs/Iris-week5-cicd-handoff-for-claude-code.md`.
+> **What runs in CI:** 4 blocking jobs — **lint**, **build**, **security** (`npm audit --audit-level=high`
+> + secret scan + `npm run security:check`), **accessibility** (jsx-a11y). The **security** job's
+> header guard is the graded **deliberate-break** gate.
+
+---
+
+## Use Case Scenario Being Tested
+
+As the person shipping a privacy-critical app, every push should be checked automatically, and a
+change that weakens security (removing a required header) should be **blocked** before it can merge —
+proving the gate really catches a regression, not just that a green check exists.
+
+## Test Case Scenario Being Tested
+
+The GitHub Actions pipeline on a real push: **(a)** all four jobs pass on a healthy branch; **(b)**
+removing a security header makes the **security** job **fail** (red); **(c)** restoring it makes it
+pass again. This is the Week 5 "≥3 blocking checks + deliberate-break" deliverable.
+
+## Pre-Conditions of the Whole Test Case Scenario
+
+- The pipeline branch (`feat/week5-cicd-pipeline`) pushed and a PR open.
+- GitHub Actions enabled for the repo (Actions tab shows runs).
+- You can edit a file and push a small branch (or edit on GitHub directly).
+- The live app is up (to confirm the CSP change didn't break it): https://iris-five-ecru.vercel.app
+
+## Steps to Complete the Whole Test Case Scenario
+
+1. Open the **Actions** tab (or the PR's checks) and watch the run for the pipeline branch. Confirm
+   the four jobs — **lint, build, security, accessibility** — all go **green**.
+2. Open the live app (every route: `/`, `/reflect`, `/library`, `/friendships`, `/help`, `/account`)
+   and confirm it still renders and a private space can be created (the CSP didn't break anything).
+3. **Deliberate break:** on a throwaway branch, delete one line from `next.config.ts` — e.g. the
+   `X-Frame-Options` header entry — and push.
+4. Watch that branch's run: confirm the **security** job **fails** (red), and the log names the
+   missing header (`next.config.ts is missing \`X-Frame-Options\``). **Screenshot this.**
+5. **Restore** the header (revert the change) and push again; confirm the **security** job goes
+   **green**. **Screenshot this too** (both screenshots are your "What I Did" evidence).
+6. *(Optional)* In the security job log, confirm `npm audit --audit-level=high` and the secret scan
+   also ran and passed.
+
+## Expected Results of the Whole Test Case Scenario
+
+1. All four jobs pass on the healthy branch.
+2. The live app renders on every route; creating a private space works (no CSP breakage).
+3. The broken branch's push triggers a run.
+4. The **security** job **fails**, naming the removed header; the PR shows a red check.
+5. After restoring, the **security** job passes again (green).
+6. The audit and secret-scan steps run and pass.
+
+## Actual Results
+
+> **Fill this in as you run it (Lucy).** Note what actually happened per step and mark Pass/Fail.
+> Record any failure in both tables and raise a bug ticket.
+
+**Run date:** _______ · **Where:** GitHub Actions (+ live app) · **Result:** ___ / 6
+
+**Failure Table** *(official template — list only steps that FAILED):*
+
+| Step | What did you do? | What should happen? | What actually did happen? | Notes |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+
+**Per-step run record:**
+
+| # | Step / check | Expected | Actual | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | 4 jobs on healthy branch | lint + build + security + accessibility all green |  |  |
+| 2 | Live app under new CSP | Every route renders; private space creates |  |  |
+| 3 | Push the deliberate break | A run starts for the broken branch |  |  |
+| 4 | Security job catches it | security job FAILS, names the missing header |  |  |
+| 5 | Restore the header | security job green again |  |  |
+| 6 | Audit + secret scan | both steps ran and passed |  |  |
+
+## Out of scope / HANDOFF (manual, not in CI — per ADR-0016's code-vs-human boundary)
+
+- **Accessibility:** a screen-reader / assistive-tech pass (the jsx-a11y job is only the code slice).
+- **UX:** the Nielsen-heuristic usability review from the ux-check skill.
+- **RLS (SEC-6)** and **device-local (SEC-7)** passed the live pentest; wiring `verify-rls.mjs` into CI
+  is optional extra credit.
+
+**Bug tickets:** *(list any raised, or "none")*

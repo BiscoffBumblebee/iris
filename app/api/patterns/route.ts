@@ -16,6 +16,23 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 const COLUMNS =
   "id, slug, name, framework, framework_element, summary, examples, reflection, consider_next, sort_order";
 
+// F3 (SEC-4): the pattern library is public reference content that changes
+// rarely, so let the CDN serve it briefly from cache. No user/entry content is
+// involved, so this is safe to cache (ADR-0001).
+const CACHE_HEADERS = { "Cache-Control": "s-maxage=300, stale-while-revalidate=600" };
+
+function okPatterns(patterns: unknown[] | null) {
+  return NextResponse.json({ patterns: patterns ?? [] }, { headers: CACHE_HEADERS });
+}
+
+// F2 (SEC-3): never expose internal / Supabase error detail to the client. Log
+// the real detail server-side (visible in Vercel logs) and return a generic,
+// non-revealing message.
+function serverError(detail: unknown) {
+  console.error("[/api/patterns] request failed:", detail);
+  return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
+}
+
 export async function GET(request: Request) {
   try {
     const supabase = createServerSupabaseClient();
@@ -34,7 +51,7 @@ export async function GET(request: Request) {
         .order("sort_order", { ascending: true });
 
       if (!filtered.error) {
-        return NextResponse.json({ patterns: filtered.data ?? [] });
+        return okPatterns(filtered.data);
       }
 
       // Only fall through to the unfiltered query when the `in_reflect` column
@@ -46,10 +63,7 @@ export async function GET(request: Request) {
       // in-flow checkboxes right after someone has shared — the exact harm
       // ADR-0009 / ADR-0010 exist to prevent. Fail loud instead.
       if (filtered.error.code !== "42703") {
-        return NextResponse.json(
-          { error: filtered.error.message },
-          { status: 500 }
-        );
+        return serverError(filtered.error);
       }
     }
 
@@ -59,12 +73,11 @@ export async function GET(request: Request) {
       .order("sort_order", { ascending: true });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return serverError(error);
     }
 
-    return NextResponse.json({ patterns: data ?? [] });
+    return okPatterns(data);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverError(err);
   }
 }
