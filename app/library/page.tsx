@@ -63,33 +63,55 @@ export default function LibraryPage() {
     };
   }, []);
 
-  // After the list renders, honour a #slug in the URL: scroll to that entry and
-  // highlight it for a moment so the reader can see where they landed.
+  // Honour a #slug in the URL: scroll to that entry and highlight it. Runs on load,
+  // on hash change (address-bar edit or an in-page link), and when a background tab
+  // becomes visible — so deep links work even in a new tab or after editing the hash
+  // (card 1.1.2; TC#9 BUG-1 new-tab, BUG-2 address-bar edit).
   useEffect(() => {
     if (loading || patterns.length === 0) return;
-    let slug: string;
-    try {
-      // A malformed fragment (e.g. "#%") makes decodeURIComponent throw; an
-      // uncaught throw here would unmount the tree and blank the page, so treat
-      // an undecodable hash the same as no hash — just don't highlight.
-      slug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-    } catch {
-      return;
-    }
-    if (!slug || !patterns.some((p) => p.slug === slug)) return;
-    const el = document.getElementById(slug);
-    if (!el) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-    // Defer the highlight state into a rAF callback so we don't call setState
-    // synchronously inside the effect body (react-hooks/set-state-in-effect); the
-    // scroll above still fires immediately, so arrival is visually unchanged.
+
+    // The hash we've already scrolled to while visible, so we don't re-scroll every
+    // time the reader tabs back after scrolling away themselves.
+    let handled: string | null = null;
+    let raf = 0;
     let clearTimer: ReturnType<typeof setTimeout>;
-    const raf = requestAnimationFrame(() => {
-      setHighlighted(slug);
-      clearTimer = setTimeout(() => setHighlighted(null), 2500);
-    });
+
+    const scrollToHash = (force: boolean) => {
+      if (document.visibilityState !== "visible") return; // a hidden tab can't scroll
+      let slug: string;
+      try {
+        // A malformed fragment (e.g. "#%") makes decodeURIComponent throw; treat an
+        // undecodable hash the same as no hash.
+        slug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      } catch {
+        return;
+      }
+      if (!slug || !patterns.some((p) => p.slug === slug)) return;
+      if (!force && handled === slug) return; // already landed on this one
+      const el = document.getElementById(slug);
+      if (!el) return;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      handled = slug;
+      // Defer the highlight state into rAF so we don't setState synchronously in the
+      // effect body (react-hooks/set-state-in-effect); the scroll fires immediately.
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        setHighlighted(slug);
+        clearTimeout(clearTimer);
+        clearTimer = setTimeout(() => setHighlighted(null), 2500);
+      });
+    };
+
+    scrollToHash(false); // initial load (if we're the foreground tab)
+    const onHashChange = () => scrollToHash(true); // address-bar edit / in-page link
+    const onVisible = () => scrollToHash(false); // background tab becomes visible
+    window.addEventListener("hashchange", onHashChange);
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      document.removeEventListener("visibilitychange", onVisible);
       cancelAnimationFrame(raf);
       clearTimeout(clearTimer);
     };
