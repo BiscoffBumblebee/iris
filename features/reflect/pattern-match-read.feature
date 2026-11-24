@@ -28,6 +28,24 @@ Feature: Pattern-match read — library links (card 1.1.2, MVP #1 reduced scope)
     When the library has loaded
     Then that pattern's entry is scrolled into view and briefly highlighted
 
+  # Regression cover for TC#9 BUG-1 (deep link opened in a new/background tab) — the
+  # scroll must still happen once the tab is the one being looked at.
+  @audience:confused-friend @usecase:match-deep-link-new-tab @category:edge @quality:functional @severity:low
+  Scenario: A library link opened in a background tab scrolls once I switch to it
+    Given I open a recognised pattern's library link in a new background tab
+    And the library has loaded while that tab is hidden
+    When I switch to that tab so it becomes visible
+    Then that pattern's entry is scrolled into view and briefly highlighted
+
+  # Regression cover for TC#9 BUG-2 (editing the #slug on an already-open page) — a
+  # hash change with no reload must re-scroll to the newly addressed entry.
+  @audience:confused-friend @usecase:match-deep-link-hash-change @category:edge @quality:functional @severity:low
+  Scenario: Changing the address-bar #slug on an open library page moves to that entry
+    Given the library is already open and showing one pattern's entry
+    When I change the address to a different pattern's address (/library#<other-slug>)
+    Then that other pattern's entry is scrolled into view and briefly highlighted
+    And the page does not reload
+
   @audience:confused-friend @usecase:match-no-match-no-link @category:negative @quality:functional @severity:medium
   Scenario: When I marked nothing, no pattern links are shown
     Given I have completed a reflection and marked no patterns as familiar
