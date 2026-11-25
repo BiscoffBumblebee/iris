@@ -59,7 +59,16 @@ pass again. This is the Week 5 "≥3 blocking checks + deliberate-break" deliver
 > **Fill this in as you run it (Lucy).** Note what actually happened per step and mark Pass/Fail.
 > Record any failure in both tables and raise a bug ticket.
 
-**Run date:** _______ · **Where:** GitHub Actions (+ live app) · **Result:** ___ / 6
+**Run date:** 2026/11/25 · **Where:** GitHub Actions (+ live app) · **Result:** 6 / 6
+
+**Run evidence (commits + PR):**
+
+- **Break commit:** `e037519` (removed the `X-Frame-Options` header on `demo/break-security-header`)
+  → **Security** job **failed** ❌, log: *"does not emit the X-Frame-Options header"*.
+- **Restore commit:** `73d5d18` (a `git revert` of the break) → **Security** job **passed** ✅; all
+  four jobs green again.
+- **Demo PR #11:** closed **without merging**, branch deleted. `main` and production were **never
+  touched** (the live `X-Frame-Options` header stayed in place throughout).
 
 **Failure Table** *(official template — list only steps that FAILED):*
 
@@ -71,12 +80,12 @@ pass again. This is the Week 5 "≥3 blocking checks + deliberate-break" deliver
 
 | # | Step / check | Expected | Actual | Pass/Fail |
 | --- | --- | --- | --- | --- |
-| 1 | 4 jobs on healthy branch | lint + build + security + accessibility all green |  |  |
-| 2 | Live app under new CSP | Every route renders; private space creates |  |  |
-| 3 | Push the deliberate break | A run starts for the broken branch |  |  |
-| 4 | Security job catches it | security job FAILS, names the missing header |  |  |
-| 5 | Restore the header | security job green again |  |  |
-| 6 | Audit + secret scan | both steps ran and passed |  |  |
+| 1 | 4 jobs on healthy branch | lint + build + security + accessibility all green | All four green on `main` before the break, and again after restore | ✅ Pass |
+| 2 | Live app under new CSP | Every route renders; private space creates | All six routes (`/`, `/reflect`, `/library`, `/friendships`, `/help`, `/account`) render; private space created (nickname "Holy Crumpet", region Australia); everything worked — no CSP breakage | ✅ Pass |
+| 3 | Push the deliberate break | A run starts for the broken branch | Run started for `demo/break-security-header` (break commit `e037519`) | ✅ Pass |
+| 4 | Security job catches it | security job FAILS, names the missing header | Security job failed red; log: "does not emit the X-Frame-Options header" | ✅ Pass |
+| 5 | Restore the header | security job green again | `git revert` (commit `73d5d18`); Security job green again | ✅ Pass |
+| 6 | Audit + secret scan | both steps ran and passed | Both ran and passed in the security job log | ✅ Pass |
 
 ## Out of scope / HANDOFF (manual, not in CI — per ADR-0016's code-vs-human boundary)
 
@@ -85,7 +94,7 @@ pass again. This is the Week 5 "≥3 blocking checks + deliberate-break" deliver
 - **RLS (SEC-6)** and **device-local (SEC-7)** passed the live pentest; wiring `verify-rls.mjs` into CI
   is optional extra credit.
 
-**Bug tickets:** *(list any raised, or "none")*
+**Bug tickets:** none — the gate behaved exactly as designed (blocked the weakened header, cleared once restored).
 
 ---
 
