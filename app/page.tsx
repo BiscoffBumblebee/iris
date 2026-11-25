@@ -3,6 +3,7 @@ import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
+import PrivateSpaceLink from "./components/PrivateSpaceLink";
 
 export default function Home() {
   return (
@@ -53,9 +54,7 @@ export default function Home() {
           <Button href="/library" variant="text">
             Explore the patterns
           </Button>
-          <Button href="/account" variant="text">
-            Set up a private space (optional)
-          </Button>
+          <PrivateSpaceLink />
         </Stack>
       </Stack>
     </Container>
