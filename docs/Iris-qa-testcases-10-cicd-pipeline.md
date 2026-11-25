@@ -86,3 +86,64 @@ pass again. This is the Week 5 "≥3 blocking checks + deliberate-break" deliver
   is optional extra credit.
 
 **Bug tickets:** *(list any raised, or "none")*
+
+---
+
+## Ready-to-run commands (break → fix demo)
+
+> **Pre-flight (verified 2026-11-24):** the pipeline is live on `main`, and a dry run confirmed that
+> removing the `X-Frame-Options` line makes `npm run security:check` **fail and name the header**, and
+> restoring it **passes** — so this demo is guaranteed to show red → green. You run it; the two
+> screenshots (red, then green) are your "What I Did" evidence.
+
+Run these one at a time. The two 📸 points are what to capture.
+
+**0 — start clean on the latest main**
+```bash
+git checkout main && git pull
+```
+
+**1 — create a throwaway demo branch**
+```bash
+git checkout -b demo/break-security-header
+```
+
+**2 — break it: remove the X-Frame-Options header** (then confirm it fails locally)
+```bash
+sed -i '/key: "X-Frame-Options"/d' next.config.ts && npm run security:check
+```
+*Expect:* `✖ ci-security-check: 1 violation(s)` naming `X-Frame-Options`, exit code 1. (If you'd
+rather not use `sed`, just delete the line `{ key: "X-Frame-Options", value: "DENY" },` in
+`next.config.ts` by hand.)
+
+**3 — commit and push the break**
+```bash
+git commit -am "demo: remove X-Frame-Options to show the CI gate blocking (TC#10)" && git push -u origin demo/break-security-header
+```
+
+**4 — open a PR so the red check is easy to see, then watch it fail** 📸
+```bash
+gh pr create --fill
+```
+Open the PR's **Checks** (or the repo's **Actions** tab) → the **Security** job goes **red ❌**, and
+its log says *"next.config.ts does not emit the X-Frame-Options header"*. **Screenshot the red check
++ that log line.**
+
+**5 — restore the header and push** 📸
+```bash
+git revert --no-edit HEAD && npm run security:check && git push
+```
+*Expect:* local check passes again; on GitHub the **Security** job goes **green ✅**. **Screenshot the
+green check.**
+
+**6 — clean up (do NOT merge the demo)**
+```bash
+git checkout main
+```
+```bash
+gh pr close demo/break-security-header --delete-branch
+```
+
+**What the two screenshots prove:** the pipeline doesn't just show a green tick — it *actively blocks*
+a change that weakens security, and clears once the control is restored. That's the Week 5
+"≥3 blocking checks + a deliberate break" deliverable.
