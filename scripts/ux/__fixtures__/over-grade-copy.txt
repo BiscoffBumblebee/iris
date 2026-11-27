@@ -1,0 +1,17 @@
+MUTATION FIXTURE (ADR-0019). Deliberately over-grade-level prose. The reading-
+level meta-test feeds this to the checker and asserts it is flagged as failing,
+proving the gate still detects copy written above the ~12-year-old target.
+
+Notwithstanding the aforementioned considerations, the preponderance of
+sociolinguistic evidence substantiates the hypothesis that interpersonal
+relational dynamics, when subjected to rigorous phenomenological interrogation,
+manifest multifarious ramifications whose comprehensibility is contingent upon
+the interlocutor's capacity to assimilate syntactically convoluted, polysyllabic
+expository constructions of considerable subordinate-clause recursion depth.
+
+Consequently, the aforementioned individual's propensity toward manipulative
+behavioural stratagems necessitates an exhaustive, methodologically sophisticated
+analytical framework predicated upon established psychotherapeutic nomenclature,
+thereby precluding any possibility of expeditious, intuitively accessible
+comprehension by the ordinary, non-specialist readership for whom this
+application was ostensibly conceived and subsequently implemented.

@@ -93,3 +93,57 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+
+  ux:
+    name: UX (reading level + contrast/target + type scale + grid)
+    runs-on: ubuntu-latest
+    # The MECHANIZED slice of the Week 1 ux-check skill (ADR-0019). Measurable UX
+    # properties only — reading grade, colour contrast, tap-target size, type-
+    # scale order, spacing grid. Nielsen's heuristics and trauma-informed TONE
+    # stay a documented HUMAN handoff in the ux-check Receipt (the recorded
+    # code-vs-human boundary). A red check here means "do not merge".
+    env:
+      # Placeholders so the production build compiles for the axe preview — same
+      # convention as the build job; no real Supabase calls are made.
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-build-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      # Static UX gates (no browser): reading level, type scale, spacing grid.
+      - name: Static UX checks
+        run: npm run ux:static
+      # The browser axe-core drives for the contrast + tap-target pass.
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      # Mutation gate (verifiable-quality-gates): every UX check — reading level,
+      # type scale, spacing, AND axe contrast/target — must still catch a
+      # deliberately broken fixture, or this fails.
+      - name: UX mutation meta-test
+        run: npm run ux:meta-test
+      # Build + serve the real preview, then run the axe UX pass against it.
+      - name: Build preview
+        run: npm run build
+      - name: Serve preview and run axe UX pass (contrast + tap-target)
+        run: |
+          PORT=3100 npm run start &
+          SERVER_PID=$!
+          READY=0
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3100/ -o /dev/null; then echo "preview ready"; READY=1; break; fi
+            sleep 1
+          done
+          if [ "$READY" != "1" ]; then
+            echo "::error::preview never became ready on :3100 — axe UX pass cannot run"
+            kill "$SERVER_PID" 2>/dev/null
+            exit 1
+          fi
+          set +e
+          BASE_URL=http://localhost:3100 npm run ux:axe
+          STATUS=$?
+          kill "$SERVER_PID" 2>/dev/null
+          exit $STATUS
