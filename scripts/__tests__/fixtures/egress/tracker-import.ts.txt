@@ -1,0 +1,14 @@
+// MUTATION FIXTURE (ADR-0017 / verifiable-quality-gates) — NOT real app code.
+//
+// A component that pulls in analytics SDKs that phone home by design. The egress
+// guard MUST catch these imports; scripts/__tests__/egress-guard.meta-test.mjs
+// asserts that it does. Stored as `.txt` so ESLint and `tsc`/`next build` never
+// process this intentionally-broken file (tsconfig includes **/*.ts project-wide,
+// and these packages are deliberately not installed).
+import { Analytics } from "@vercel/analytics/react";
+import mixpanel from "mixpanel-browser";
+
+export function Tracked() {
+  mixpanel.init("token");
+  return Analytics;
+}

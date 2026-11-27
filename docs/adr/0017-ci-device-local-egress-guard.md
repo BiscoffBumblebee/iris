@@ -66,15 +66,23 @@ itself; the two are complementary, not redundant.
 ## Confirmation
 
 - Add an origin to `connect-src` → `security` job **fails**, naming the offending origin. Revert → passes.
-- `npm i` a denylisted tracker and import it → job **fails**, naming the package. Remove → passes.
-- **Mutation proof (`verifiable-quality-gates`):** two committed fixtures — a widened `connect-src`
-  and a tracker import — must **each** be caught by the check, or the meta-test fails (the guard is
-  proven non-vacuous).
+- **Repoint the `SUPABASE_URL` fallback literal** (e.g. `?? "https://evil.example.com"`) while the
+  `connect-src` line reads an untouched `'self' ${SUPABASE_URL}` → job **fails**. The check resolves the
+  `${SUPABASE_URL}` placeholder to its source value and validates *that* against the allowlist, so the
+  pinned Supabase literal is load-bearing — it never trusts the token blindly (closes the one static hole
+  the first review found; the env var CI injects at build is out of static scope, see the limitation).
+- `npm i` a denylisted tracker and import it → job **fails**, naming the package. Remove → passes. The
+  denylist is best-effort (the `connect-src` allowlist is the authoritative control); it front-loads the
+  trackers named above, including a Facebook/Meta pixel.
+- **Mutation proof (`verifiable-quality-gates`):** three committed fixtures — a widened `connect-src`, a
+  repointed `SUPABASE_URL` fallback, and a tracker import — must **each** be caught by the check, or the
+  meta-test fails (the guard is proven non-vacuous). The meta-test runs after the gate in
+  `npm run security:check`.
 - A `@security` BDD scenario ("the page can only talk to itself and Supabase") covers the same
   invariant at the behaviour level.
 
 ## Next steps
 
 Engineering **task A**, on its own branch + PR. Implement the check in `scripts/ci-security-check.mjs`,
-add the two mutation fixtures, add the `@security` BDD scenario to the feature index, and run
-`judge-arch` before the PR.
+add the mutation fixtures, add the `@security` BDD scenario to the feature index, and run `judge-arch`
+before the PR.

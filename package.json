@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "security:check": "node scripts/ci-security-check.mjs"
+    "security:check": "node scripts/ci-security-check.mjs && node scripts/__tests__/egress-guard.meta-test.mjs"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
