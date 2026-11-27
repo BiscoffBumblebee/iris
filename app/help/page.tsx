@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase/client";
-import { REGION_HELP, FIND_A_HELPLINE_URL, type RegionHelp, type Helpline } from "./helplines";
+import { resolveRegionHelp, FIND_A_HELPLINE_URL, type RegionHelp, type Helpline } from "./helplines";
 
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
@@ -92,9 +92,9 @@ export default function HelpPage() {
             .select("helpline_region")
             .eq("user_id", user.id)
             .maybeSingle();
-          const code = data?.helpline_region ?? "";
-          if (active && code && REGION_HELP[code]) {
-            setRegionHelp(REGION_HELP[code]);
+          const help = resolveRegionHelp(data?.helpline_region);
+          if (active && help) {
+            setRegionHelp(help);
           }
         }
       } finally {

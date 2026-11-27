@@ -67,9 +67,12 @@ function walk(dir) {
 }
 for (const d of SCAN_DIRS) walk(join(root, d));
 
-// ---- Guard 2: required security headers EMITTED in next.config.ts -------------
-// Each check targets the securityHeaders array entry (or the CSP value), not any
-// text, so a header name surviving only in a comment does NOT satisfy the gate.
+// ---- Guard 2: required security headers DEFINED in lib/security-headers.ts ----
+// The header values moved to lib/security-headers.ts (ADR-0018) so one builder
+// feeds both the emitted responses and the executable BDD/unit tests. This guard
+// now targets that source of truth. Each check targets the array entry (or the
+// CSP value), not any text, so a header name surviving only in a comment does
+// NOT satisfy the gate.
 const HEADER_CHECKS = [
   { label: "Content-Security-Policy header", re: /key:\s*["']Content-Security-Policy["']/ },
   { label: "CSP frame-ancestors directive", re: /["']frame-ancestors\s/ },
@@ -78,17 +81,39 @@ const HEADER_CHECKS = [
   { label: "Referrer-Policy header", re: /key:\s*["']Referrer-Policy["']/ },
   { label: "Permissions-Policy header", re: /key:\s*["']Permissions-Policy["']/ },
 ];
+const HEADERS_SRC = join("lib", "security-headers.ts");
+let headersSrc = "";
+try {
+  headersSrc = readFileSync(join(root, HEADERS_SRC), "utf8");
+} catch {
+  failures.push(`HEADER: ${HEADERS_SRC} not found — security headers cannot be verified (SEC-1/SEC-2).`);
+}
+if (headersSrc) {
+  for (const check of HEADER_CHECKS) {
+    if (!check.re.test(headersSrc)) {
+      failures.push(`HEADER: ${HEADERS_SRC} does not define the ${check.label} (SEC-1/SEC-2).`);
+    }
+  }
+}
+
+// Wiring check: the headers are worthless if next.config.ts no longer emits them.
+// Require next.config.ts to import the builder AND register it in a headers() rule.
 let config = "";
 try {
   config = readFileSync(join(root, "next.config.ts"), "utf8");
 } catch {
-  failures.push("HEADER: next.config.ts not found — security headers cannot be verified (SEC-1/SEC-2).");
+  failures.push("HEADER: next.config.ts not found — cannot verify the headers are emitted (SEC-1/SEC-2).");
 }
 if (config) {
-  for (const check of HEADER_CHECKS) {
-    if (!check.re.test(config)) {
-      failures.push(`HEADER: next.config.ts does not emit the ${check.label} (SEC-1/SEC-2).`);
-    }
+  if (!/buildSecurityHeaders\b/.test(config)) {
+    failures.push(
+      "HEADER: next.config.ts does not use buildSecurityHeaders() — defined headers are not emitted (SEC-1/SEC-2)."
+    );
+  }
+  if (!/async\s+headers\s*\(/.test(config)) {
+    failures.push(
+      "HEADER: next.config.ts has no headers() rule — security headers are not attached to responses (SEC-1/SEC-2)."
+    );
   }
 }
 

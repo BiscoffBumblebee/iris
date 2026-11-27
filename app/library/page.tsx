@@ -10,6 +10,7 @@ import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import HelpSignpost from "../components/HelpSignpost";
+import { isKnownSlug } from "@/lib/patterns";
 
 type Pattern = {
   id: string;
@@ -86,7 +87,7 @@ export default function LibraryPage() {
       } catch {
         return;
       }
-      if (!slug || !patterns.some((p) => p.slug === slug)) return;
+      if (!isKnownSlug(patterns, slug)) return;
       if (!force && handled === slug) return; // already landed on this one
       const el = document.getElementById(slug);
       if (!el) return;
