@@ -25,6 +25,18 @@ Feature: Security headers, safe errors, and the CI security gate (Week 5/6, ADR-
     Then the "connect-src" directive allows only 'self' and the Supabase project origin
     And the browser cannot send a request to any other origin
 
+  @security @audience:operator @usecase:sec-ci-egress-gate @category:negative @quality:security @severity:critical
+  Scenario: The page can only talk to itself and Supabase — CI egress gate (ADR-0017, enforces ADR-0001)
+    # Static backstop to the runtime connect-src above: CI blocks a change that would
+    # open a new egress channel before it can ship. Named limitation (ADR-0017): a
+    # dynamically-built fetch URL isn't statically visible — the runtime CSP connect-src
+    # is the backstop for that case; this gate keeps the config itself honest.
+    Given the device-local invariant that entry content never leaves the device (ADR-0001)
+    When the CI security job runs "npm run security:check"
+    Then a next.config.ts "connect-src" widened beyond 'self' and the Supabase project fails the job, naming the offending origin
+    And an analytics or tracking SDK added to package.json or imported under app/ or lib/ fails the job, naming the package
+    And two committed mutation fixtures prove the guard catches each case, so the gate is not vacuous
+
   @audience:confused-friend @usecase:sec-generic-api-errors @category:negative @quality:security @severity:medium
   Scenario: A failing API call never leaks internal detail — SEC-3 (F2)
     Given the patterns data source returns an error
