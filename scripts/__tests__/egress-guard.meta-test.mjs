@@ -5,6 +5,12 @@
 // logic in scripts/ci-security-check.mjs is neutralised, these assertions fail, so
 // the guard can never silently stop detecting what it claims to detect.
 //
+// Two source files are checked, matching the ADR-0018 refactor:
+//  - the connect-src DIRECTIVE lives in lib/security-headers.ts
+//    → collectConnectSrcViolations
+//  - the Supabase ORIGIN the directive allows is wired in next.config.ts
+//    → collectSupabaseOriginViolations
+//
 // Run directly, or via `npm run security:check` (which runs it after the gate).
 
 import { readFileSync } from "node:fs";
@@ -12,6 +18,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   collectConnectSrcViolations,
+  collectSupabaseOriginViolations,
   collectTrackerImports,
   collectEgressFailures,
 } from "../ci-security-check.mjs";
@@ -26,13 +33,19 @@ const check = (name, pass, detail = "") => {
   if (!pass) failed++;
 };
 
-// 1) The clean production next.config.ts must PASS (no false positive).
-const cleanConfig = readFileSync(join(root, "next.config.ts"), "utf8");
-const cleanConnect = collectConnectSrcViolations(cleanConfig);
-check("clean next.config.ts connect-src passes", cleanConnect.length === 0, cleanConnect.join("; "));
+// 1a) The clean production lib/security-headers.ts connect-src must PASS.
+const cleanHeaders = readFileSync(join(root, "lib", "security-headers.ts"), "utf8");
+const cleanConnect = collectConnectSrcViolations(cleanHeaders);
+check("clean lib/security-headers.ts connect-src passes", cleanConnect.length === 0, cleanConnect.join("; "));
 
-// 2) Widened-connect-src fixture is CAUGHT and names the offending origin.
-const widened = fixture("widened-connect-src.next.config.ts.txt");
+// 1b) The clean production next.config.ts Supabase origin must PASS.
+const cleanConfig = readFileSync(join(root, "next.config.ts"), "utf8");
+const cleanOrigin = collectSupabaseOriginViolations(cleanConfig);
+check("clean next.config.ts Supabase origin passes", cleanOrigin.length === 0, cleanOrigin.join("; "));
+
+// 2) Widened-connect-src fixture (extra literal origin in the lib directive) is
+//    CAUGHT and names the offending origin.
+const widened = fixture("widened-connect-src.security-headers.ts.txt");
 const widenedViolations = collectConnectSrcViolations(widened);
 check("widened connect-src fixture is caught", widenedViolations.length > 0, `${widenedViolations.length} violation(s)`);
 check(
@@ -40,25 +53,26 @@ check(
   widenedViolations.some((v) => v.includes("https://evil.example.com"))
 );
 
-// 2b) Repointed-fallback fixture: connect-src looks untouched (`${SUPABASE_URL}`),
-//     but the fallback literal is repointed to an attacker origin. The guard must
-//     resolve the placeholder and CATCH it (not trust the token blindly).
+// 3) Repointed-fallback fixture: the directive looks untouched (`${supabaseUrl}`),
+//    but the SUPABASE_URL fallback wired into buildSecurityHeaders is repointed to
+//    an attacker origin. The guard must resolve it and CATCH it — not trust the
+//    directive text blindly.
 const repointed = fixture("repointed-fallback.next.config.ts.txt");
-const repointedViolations = collectConnectSrcViolations(repointed);
+const repointedViolations = collectSupabaseOriginViolations(repointed);
 check("repointed SUPABASE_URL fallback is caught", repointedViolations.length > 0, `${repointedViolations.length} violation(s)`);
 check(
   "repointed fixture names the resolved attacker origin",
   repointedViolations.some((v) => v.includes("https://evil.example.com"))
 );
 
-// 3) Tracker-import fixture is CAUGHT and names the packages.
+// 4) Tracker-import fixture is CAUGHT and names the packages.
 const trackerSource = fixture("tracker-import.ts.txt");
 const caughtTrackers = collectTrackerImports(trackerSource);
 check("tracker-import fixture is caught", caughtTrackers.length > 0, caughtTrackers.join(", "));
 check("tracker-import fixture names @vercel/analytics", caughtTrackers.includes("@vercel/analytics/react"));
 check("tracker-import fixture names mixpanel-browser", caughtTrackers.includes("mixpanel-browser"));
 
-// 4) Legitimate first-party / allowlisted imports are NOT flagged (no false positive).
+// 5) Legitimate first-party / allowlisted imports are NOT flagged (no false positive).
 const cleanSource = [
   'import { createClient } from "@supabase/supabase-js";',
   'import Box from "@mui/material/Box";',
@@ -67,16 +81,19 @@ const cleanSource = [
 ].join("\n");
 check("clean/allowlisted imports are not flagged", collectTrackerImports(cleanSource).length === 0);
 
-// 5) End-to-end orchestrator catches a widened CSP + a tracker dependency + a
-//    tracker import together (all three egress channels).
+// 6) End-to-end orchestrator catches all four egress channels together: a widened
+//    directive, a repointed Supabase origin, a tracker dependency, and a tracker
+//    import.
 const combined = collectEgressFailures({
-  configText: widened,
+  headersText: widened,
+  configText: repointed,
   pkg: { dependencies: { "mixpanel-browser": "^2.0.0", "@mui/material": "^9.5.0" } },
   importFiles: [{ file: "fixture.ts", text: trackerSource }],
 });
 check(
-  "orchestrator catches widened CSP + tracker dependency + tracker import",
-  combined.some((f) => f.includes("https://evil.example.com")) &&
+  "orchestrator catches widened directive + repointed origin + tracker dependency + tracker import",
+  combined.some((f) => f.includes("https://evil.example.com") && f.includes("lib/security-headers.ts")) &&
+    combined.some((f) => f.includes("https://evil.example.com") && f.includes("next.config.ts")) &&
     combined.some((f) => f.includes("mixpanel-browser") && f.includes("package.json")) &&
     combined.some((f) => f.includes("@vercel/analytics/react"))
 );

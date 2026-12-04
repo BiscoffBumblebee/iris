@@ -1,9 +1,10 @@
 name: CI
 
 # Week 5 Enterprise QA + CI/CD pipeline (ADR-0016). Runs on every push and PR.
-# Four blocking jobs — lint, build, security, accessibility. A red check means
-# "do not merge" (the repo is on GitHub's free plan, so branch protection isn't
-# available; the convention is: the team doesn't merge red).
+# Blocking jobs — lint, build, security, accessibility, test, bdd (test + bdd
+# added by ADR-0018). A red check means "do not merge" (the repo is on GitHub's
+# free plan, so branch protection isn't available; the convention is: the team
+# doesn't merge red).
 on:
   push:
   pull_request:
@@ -93,3 +94,36 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+
+  test:
+    name: Test (Vitest unit + coverage gate on lib/)
+    runs-on: ubuntu-latest
+    # ADR-0018: unit layer + coverage gate. Blocks on a failing test OR on lib/
+    # coverage dropping below the (modest, ratcheting) thresholds in
+    # vitest.config.mts — function/branch thresholds make the gate discriminating.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:coverage
+
+  bdd:
+    name: BDD (Cucumber — executable security scenarios)
+    runs-on: ubuntu-latest
+    # ADR-0018: runs features/security/security-headers.feature for real via
+    # Cucumber (the statically-checkable header/config scenarios). Blocks on a
+    # failing or half-wired scenario (cucumber `strict`). The break->fix mutation
+    # proof (scripts/verify-bdd-discrimination.mjs) shows this gate actually bites.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run bdd
+      - name: Mutation proof — breaking a header must fail the BDD suite
+        run: npm run bdd:mutation-proof
