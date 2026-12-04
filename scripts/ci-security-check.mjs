@@ -137,12 +137,16 @@ function resolveConfigPlaceholder(configText, varName) {
   return m ? m[1] : null;
 }
 
-// Parse the authored `connect-src` directive string(s) out of next.config.ts and
-// flag any origin outside the allowlist. A bare `connect-src` mention with no
-// origins is skipped; if NO directive declares origins, that is itself a failure
-// (the guard must never silently find nothing).
-export function collectConnectSrcViolations(configText) {
-  const stripped = stripComments(configText);
+// Parse the authored `connect-src` directive out of the CSP builder source
+// (lib/security-headers.ts, ADR-0018) and flag any origin outside the allowlist.
+// The builder writes `connect-src 'self' ${supabaseUrl}` — the single Supabase slot
+// whose VALUE is validated separately against next.config.ts (see
+// collectSupabaseOriginViolations). Here we allow exactly 'self' and that one
+// `${supabaseUrl}` placeholder; any other literal origin or placeholder is a
+// widening. A bare `connect-src` mention is skipped; if NO directive declares
+// origins, that is itself a failure (the guard must never silently find nothing).
+export function collectConnectSrcViolations(headersText) {
+  const stripped = stripComments(headersText);
   // A string literal (', ", or `) whose content starts with `connect-src`.
   const re = /(['"`])connect-src((?:(?!\1).)*)\1/g;
   const violations = [];
@@ -153,33 +157,62 @@ export function collectConnectSrcViolations(configText) {
     if (tokens.length === 0) continue; // bare `connect-src` mention (comment/prose)
     declared = true;
     for (const tok of tokens) {
-      // A whole-token `${VAR}` placeholder is resolved against the config source
-      // and validated by its value; anything else is checked as the literal origin.
+      if (tok === "'self'") continue;
+      // The one allowed placeholder: the Supabase origin slot. Its value is
+      // validated against next.config.ts by collectSupabaseOriginViolations.
+      if (tok === "${supabaseUrl}") continue;
       const ph = tok.match(/^\$\{([A-Za-z0-9_]+)\}$/);
-      let resolved = tok;
       if (ph) {
-        const value = resolveConfigPlaceholder(configText, ph[1]);
-        if (value === null) {
-          violations.push(
-            `EGRESS: connect-src token \`${tok}\` in next.config.ts can't be resolved to a value — cannot verify the egress allowlist (ADR-0001/ADR-0017).`
-          );
-          continue;
-        }
-        resolved = value;
+        violations.push(
+          `EGRESS: connect-src uses an unexpected placeholder \`${tok}\` in lib/security-headers.ts — only 'self' and the Supabase slot \`\${supabaseUrl}\` are allowed (ADR-0001/ADR-0017).`
+        );
+        continue;
       }
-      if (EGRESS_CONNECT_SRC_ALLOWLIST.includes(resolved)) continue;
-      const shown = resolved === tok ? tok : `${tok} → ${resolved}`;
+      if (EGRESS_CONNECT_SRC_ALLOWLIST.includes(tok)) continue;
       violations.push(
-        `EGRESS: connect-src allows non-allowlisted origin \`${shown}\` in next.config.ts — only 'self' and the Supabase project may receive requests (ADR-0001/ADR-0017).`
+        `EGRESS: connect-src allows non-allowlisted origin \`${tok}\` in lib/security-headers.ts — only 'self' and the Supabase project may receive requests (ADR-0001/ADR-0017).`
       );
     }
   }
   if (!declared) {
     return [
-      "EGRESS: next.config.ts declares no connect-src origins — device-local egress is unguarded (ADR-0001/ADR-0017).",
+      "EGRESS: lib/security-headers.ts declares no connect-src origins — device-local egress is unguarded (ADR-0001/ADR-0017).",
     ];
   }
   return violations;
+}
+
+// Validate the Supabase origin that the `${supabaseUrl}` slot resolves to, read
+// from next.config.ts (where the value is wired into buildSecurityHeaders). The
+// directive text can look untouched while the origin behind it is repointed off
+// the allowlist (e.g. a changed `?? "<fallback>"`), which would widen the runtime
+// connect-src — this check catches that. It follows one identifier hop:
+// `buildSecurityHeaders({ supabaseUrl: SUPABASE_URL })` →
+// `const SUPABASE_URL = process.env.X ?? "<literal>"`. Fails closed when the origin
+// can't be resolved to a literal.
+export function collectSupabaseOriginViolations(configText) {
+  const call = configText.match(/supabaseUrl\s*:\s*([A-Za-z0-9_]+|["'`][^"'`]+["'`])/);
+  if (!call) {
+    return [
+      "EGRESS: next.config.ts does not pass a supabaseUrl into buildSecurityHeaders() — cannot verify the connect-src origin (ADR-0001/ADR-0017).",
+    ];
+  }
+  const arg = call[1];
+  let literal;
+  if (/^["'`]/.test(arg)) {
+    literal = arg.slice(1, -1);
+  } else {
+    literal = resolveConfigPlaceholder(configText, arg);
+  }
+  if (literal === null || literal === undefined) {
+    return [
+      `EGRESS: the connect-src Supabase origin in next.config.ts (\`${arg}\`) can't be resolved to a literal — cannot verify the egress allowlist (ADR-0001/ADR-0017).`,
+    ];
+  }
+  if (EGRESS_CONNECT_SRC_ALLOWLIST.includes(literal)) return [];
+  return [
+    `EGRESS: the Supabase origin in next.config.ts (\`${literal}\`) is not allowlisted — only 'self' and the Supabase project may receive requests (ADR-0001/ADR-0017).`,
+  ];
 }
 
 export function collectTrackerDependencies(pkg) {
@@ -192,11 +225,13 @@ export function collectTrackerDependencies(pkg) {
     );
 }
 
-// Orchestrator: all egress violations from a config text, a parsed package.json,
-// and a list of { file, text } sources to scan for tracker imports.
-export function collectEgressFailures({ configText, pkg, importFiles = [] }) {
+// Orchestrator: all egress violations from the CSP builder source (headersText),
+// the config source (configText), a parsed package.json, and a list of
+// { file, text } sources to scan for tracker imports.
+export function collectEgressFailures({ headersText, configText, pkg, importFiles = [] }) {
   const failures = [];
-  failures.push(...collectConnectSrcViolations(configText));
+  failures.push(...collectConnectSrcViolations(headersText));
+  failures.push(...collectSupabaseOriginViolations(configText));
   failures.push(...collectTrackerDependencies(pkg));
   for (const { file, text } of importFiles) {
     for (const spec of collectTrackerImports(text)) {
@@ -266,9 +301,12 @@ if (isMain) {
   }
   for (const d of SCAN_DIRS) walk(join(root, d));
 
-  // Guard 2: required security headers EMITTED in next.config.ts.
-  // Each check targets the securityHeaders array entry (or the CSP value), not any
-  // text, so a header name surviving only in a comment does NOT satisfy the gate.
+  // ---- Guard 2: required security headers DEFINED in lib/security-headers.ts ----
+  // The header values moved to lib/security-headers.ts (ADR-0018) so one builder
+  // feeds both the emitted responses and the executable BDD/unit tests. This guard
+  // now targets that source of truth. Each check targets the array entry (or the
+  // CSP value), not any text, so a header name surviving only in a comment does
+  // NOT satisfy the gate.
   const HEADER_CHECKS = [
     { label: "Content-Security-Policy header", re: /key:\s*["']Content-Security-Policy["']/ },
     { label: "CSP frame-ancestors directive", re: /["']frame-ancestors\s/ },
@@ -277,22 +315,47 @@ if (isMain) {
     { label: "Referrer-Policy header", re: /key:\s*["']Referrer-Policy["']/ },
     { label: "Permissions-Policy header", re: /key:\s*["']Permissions-Policy["']/ },
   ];
-  let config = "";
+  const HEADERS_SRC = join("lib", "security-headers.ts");
+  let headersSrc = "";
   try {
-    config = readFileSync(join(root, "next.config.ts"), "utf8");
+    headersSrc = readFileSync(join(root, HEADERS_SRC), "utf8");
   } catch {
-    failures.push("HEADER: next.config.ts not found — security headers cannot be verified (SEC-1/SEC-2).");
+    failures.push(`HEADER: ${HEADERS_SRC} not found — security headers cannot be verified (SEC-1/SEC-2).`);
   }
-  if (config) {
+  if (headersSrc) {
     for (const check of HEADER_CHECKS) {
-      if (!check.re.test(config)) {
-        failures.push(`HEADER: next.config.ts does not emit the ${check.label} (SEC-1/SEC-2).`);
+      if (!check.re.test(headersSrc)) {
+        failures.push(`HEADER: ${HEADERS_SRC} does not define the ${check.label} (SEC-1/SEC-2).`);
       }
     }
   }
 
-  // Guard 3: device-local egress allowlist (ADR-0017, enforces ADR-0001).
+  // Wiring check: the headers are worthless if next.config.ts no longer emits them.
+  // Require next.config.ts to import the builder AND register it in a headers() rule.
+  let config = "";
+  try {
+    config = readFileSync(join(root, "next.config.ts"), "utf8");
+  } catch {
+    failures.push("HEADER: next.config.ts not found — cannot verify the headers are emitted (SEC-1/SEC-2).");
+  }
   if (config) {
+    if (!/buildSecurityHeaders\b/.test(config)) {
+      failures.push(
+        "HEADER: next.config.ts does not use buildSecurityHeaders() — defined headers are not emitted (SEC-1/SEC-2)."
+      );
+    }
+    if (!/async\s+headers\s*\(/.test(config)) {
+      failures.push(
+        "HEADER: next.config.ts has no headers() rule — security headers are not attached to responses (SEC-1/SEC-2)."
+      );
+    }
+  }
+
+  // Guard 3: device-local egress allowlist (ADR-0017, enforces ADR-0001).
+  // The connect-src directive is read from lib/security-headers.ts (headersSrc) and
+  // the Supabase origin it allows from next.config.ts (config); each sub-check fails
+  // closed if its source is missing, so run whenever either source is present.
+  if (config || headersSrc) {
     const importFiles = [];
     const collectCodeFiles = (dir) => {
       let entries;
@@ -319,7 +382,7 @@ if (isMain) {
     } catch {
       failures.push("EGRESS: package.json not found/parseable — cannot scan for tracker dependencies (ADR-0001/ADR-0017).");
     }
-    failures.push(...collectEgressFailures({ configText: config, pkg, importFiles }));
+    failures.push(...collectEgressFailures({ headersText: headersSrc, configText: config, pkg, importFiles }));
   }
 
   // Report.

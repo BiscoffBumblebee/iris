@@ -6,7 +6,17 @@
 
 **Related:** [ADR-0001](0001-device-local-entries-optional-anonymous-account.md) (device-local, no
 entry content off device — the invariant this guard enforces); [ADR-0016](0016-ci-cd-pipeline.md)
-(the CI pipeline and the `security` job this extends); `security/security-requirements.md` (SEC-7).
+(the CI pipeline and the `security` job this extends); [ADR-0018](0018-executable-bdd-and-unit-test-harness.md)
+(moved the CSP into `lib/security-headers.ts`); `security/security-requirements.md` (SEC-7).
+
+> **Update (2026-12-04, reconciled with ADR-0018):** the CSP `connect-src` **directive** has since
+> moved into `lib/security-headers.ts` (ADR-0018's single source of truth), while the **Supabase
+> origin** it allows stays wired in `next.config.ts`. The guard was split to match: it reads the
+> directive from `lib/security-headers.ts` and resolves the origin from `next.config.ts`, and the
+> mutation meta-test plants a widened directive in the former and a repointed origin in the latter.
+> The invariant and the two failure modes below are unchanged — only the file each is read from.
+> Wherever this ADR says the `connect-src` lives in `next.config.ts`, read "the directive in
+> `lib/security-headers.ts`; the origin it allows in `next.config.ts`."
 
 ---
 

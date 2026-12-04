@@ -1,16 +1,14 @@
 // MUTATION FIXTURE (ADR-0017 / verifiable-quality-gates) — NOT a real config.
 //
-// The connect-src still reads `'self' ${SUPABASE_URL}` (looks untouched), but the
-// SUPABASE_URL fallback LITERAL has been repointed away from the allowlisted
-// Supabase project to an attacker origin. The runtime connect-src this generates
-// would then permit https://evil.example.com, so the egress guard MUST catch it by
-// resolving the placeholder to its value — not by trusting the `${SUPABASE_URL}`
-// token blindly. scripts/__tests__/egress-guard.meta-test.mjs asserts it does.
-// Stored as `.txt` so ESLint / tsc / next build never process it.
+// The connect-src directive in lib/security-headers.ts is untouched (it reads
+// `'self' ${supabaseUrl}`), but the SUPABASE_URL fallback LITERAL wired into the
+// builder here has been repointed from the allowlisted Supabase project to an
+// attacker origin. The runtime connect-src this generates would then permit
+// https://evil.example.com, so the egress guard MUST catch it by resolving the
+// origin passed into buildSecurityHeaders() — not by trusting the directive text.
+// scripts/__tests__/egress-guard.meta-test.mjs asserts it does. Stored as `.txt`
+// so ESLint / tsc / next build never process it.
+import { buildSecurityHeaders } from "./lib/security-headers";
 const SUPABASE_URL =
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://evil.example.com";
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `connect-src 'self' ${SUPABASE_URL}`,
-  "object-src 'none'",
-].join("; ");
+const securityHeaders = buildSecurityHeaders({ supabaseUrl: SUPABASE_URL, isDev: false });

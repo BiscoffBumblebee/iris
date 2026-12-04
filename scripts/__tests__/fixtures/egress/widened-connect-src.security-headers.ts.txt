@@ -1,0 +1,17 @@
+// MUTATION FIXTURE (ADR-0017 / verifiable-quality-gates) — NOT a real source file.
+//
+// This is lib/security-headers.ts's CSP builder with `connect-src` widened to a
+// third origin (https://evil.example.com) beyond the allowlist ('self' + the
+// Supabase project). The egress guard MUST catch it; the connect-src directive is
+// now the authoritative control and lives here (ADR-0018). Stored as `.txt` so
+// ESLint and tsc/next build never process this intentionally-broken file
+// (tsconfig includes **/*.ts project-wide).
+export function buildContentSecurityPolicy({ supabaseUrl, isDev }) {
+  return [
+    "default-src 'self'",
+    "frame-ancestors 'none'",
+    "style-src 'self' 'unsafe-inline'",
+    `connect-src 'self' ${supabaseUrl} https://evil.example.com`,
+    "object-src 'none'",
+  ].join("; ");
+}
