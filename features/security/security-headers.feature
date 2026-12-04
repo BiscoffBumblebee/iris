@@ -25,6 +25,24 @@ Feature: Security headers, safe errors, and the CI security gate (Week 5/6, ADR-
     Then the "connect-src" directive allows only 'self' and the Supabase project origin
     And the browser cannot send a request to any other origin
 
+  # @covered:ci-security — executed by the `security` CI job (npm run security:check),
+  # whose device-local egress guard + mutation meta-test own this guarantee; filtered
+  # out of the Cucumber run so there is one owner per guarantee (ADR-0017/ADR-0018).
+  @audience:operator @usecase:sec-ci-egress-gate @category:negative @quality:security @severity:critical @covered:ci-security
+  Scenario: The page can only talk to itself and Supabase — CI egress gate (ADR-0017, enforces ADR-0001)
+    # Static backstop to the runtime connect-src above: CI blocks a change that would
+    # open a new egress channel before it can ship. Named limitation (ADR-0017): a
+    # dynamically-built fetch URL isn't statically visible — the runtime CSP connect-src
+    # is the backstop for that case; this gate keeps the config itself honest.
+    # The connect-src directive lives in lib/security-headers.ts (ADR-0018); the
+    # Supabase origin it allows is set in next.config.ts — the gate checks both.
+    Given the device-local invariant that entry content never leaves the device (ADR-0001)
+    When the CI security job runs "npm run security:check"
+    Then a "connect-src" in lib/security-headers.ts widened beyond 'self' and the Supabase project fails the job, naming the offending origin
+    And a Supabase origin in next.config.ts repointed off the allowlist fails the job, naming the origin
+    And an analytics or tracking SDK added to package.json or imported under app/ or lib/ fails the job, naming the package
+    And committed mutation fixtures prove the guard catches each case, so the gate is not vacuous
+
   # @deferred:runtime — exercises a live /api/patterns response; home is a Vitest
   # route unit test / later Playwright pass, not the static BDD runner (ADR-0018).
   @audience:confused-friend @usecase:sec-generic-api-errors @category:negative @quality:security @severity:medium @deferred:runtime

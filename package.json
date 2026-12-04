@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "security:check": "node scripts/ci-security-check.mjs",
+    "security:check": "node scripts/ci-security-check.mjs && node scripts/__tests__/egress-guard.meta-test.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
