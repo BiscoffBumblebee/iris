@@ -1,0 +1,16 @@
+// MUTATION FIXTURE (ADR-0017 / verifiable-quality-gates) — NOT a real config.
+//
+// This is next.config.ts's CSP with `connect-src` widened to a third origin
+// (https://evil.example.com) beyond the allowlist ('self' + the Supabase project).
+// The egress guard MUST catch it; scripts/__tests__/egress-guard.meta-test.mjs
+// asserts that it does. Stored as `.txt` so ESLint and `tsc`/`next build` never
+// process this intentionally-broken file (tsconfig includes **/*.ts project-wide).
+const SUPABASE_URL =
+  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://wzdjvyvzhuwnljtcbcxd.supabase.co";
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "frame-ancestors 'none'",
+  "style-src 'self' 'unsafe-inline'",
+  `connect-src 'self' ${SUPABASE_URL} https://evil.example.com`,
+  "object-src 'none'",
+].join("; ");
