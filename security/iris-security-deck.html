@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  :root {
+    --cream: #F2EEE4;
+    --ink: #17262E;
+    --purple: #6A5A94;
+    --slate: #4E5D66;
+    --muted: #8C8A82;
+    --serif: "Noto Serif", Georgia, serif;
+    --sans: "Noto Sans", Arial, sans-serif;
+  }
+  .slide {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    background: var(--cream);
+    padding: 64px 96px;
+    overflow: hidden;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide:not(:last-child) { break-after: page; page-break-after: always; }
+
+  .eyebrow {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin: 0 0 28px 0;
+  }
+  .title {
+    font-family: var(--serif);
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 44px;
+    line-height: 1.12;
+    margin: 0 0 28px 0;
+    letter-spacing: -0.4px;
+  }
+  .lead {
+    font-family: var(--sans);
+    font-size: 23px;
+    line-height: 1.35;
+    color: var(--slate);
+    max-width: 1000px;
+    margin: 0 0 28px 0;
+  }
+  .closing {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.36;
+    color: var(--ink);
+    margin: 28px 0 0 0;
+    max-width: 1040px;
+  }
+  .footer {
+    position: absolute;
+    left: 96px;
+    bottom: 60px;
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  /* cover */
+  .brand {
+    font-family: var(--serif);
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 150px;
+    line-height: 1;
+    margin: 36px 0 0 0;
+    letter-spacing: -2px;
+  }
+  .tagline {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 46px;
+    line-height: 1.25;
+    color: var(--ink);
+    margin: 70px 0 0 0;
+    max-width: 1040px;
+  }
+  .subline {
+    font-family: var(--sans);
+    font-size: 22px;
+    color: var(--slate);
+    margin: 56px 0 0 0;
+    max-width: 1040px;
+  }
+
+  /* item grids */
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 80px;
+    row-gap: 30px;
+    max-width: 1080px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 24px; max-width: 1060px; }
+  .item .mark {
+    font-family: var(--sans);
+    font-weight: 700;
+    color: var(--purple);
+    font-size: 20px;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .item h3 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--ink);
+    margin: 0 0 10px 0;
+  }
+  .item p {
+    font-family: var(--sans);
+    font-size: 19px;
+    line-height: 1.34;
+    color: var(--slate);
+    margin: 0;
+  }
+  .item p .tag {
+    color: var(--purple);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 · COVER -->
+<section class="slide">
+  <div class="eyebrow">Fall 2026 AI Development Residency · Week 6 Security</div>
+  <div class="brand">Iris</div>
+  <div class="tagline">Hardening the layer where the sensitive data lives.</div>
+  <div class="subline">A security review of the presentation / client layer — grounded in OWASP secure-coding principles.</div>
+  <div class="footer">Lucy Kwok · Tech Fleet Professional Association</div>
+</section>
+
+<!-- 2 · THE LAYER -->
+<section class="slide">
+  <div class="eyebrow">The Layer</div>
+  <h2 class="title">Where the sensitive data lives</h2>
+  <p class="lead">The presentation / client layer is the code that runs in the user's browser. It also holds the few things the browser remembers — the user's entries and their login token.</p>
+  <div class="stack">
+    <div class="item">
+      <h3>Device-local entries</h3>
+      <p>Entries live in the browser's own storage — never sent to a server.</p>
+    </div>
+    <div class="item">
+      <h3>A shared-device threat model</h3>
+      <p>The risk isn't a distant hacker — it's someone glancing at the same screen.</p>
+    </div>
+    <div class="item">
+      <h3>Quick exit, no trail</h3>
+      <p>Every screen leaves in one tap, so what was read can't give the user away.</p>
+    </div>
+  </div>
+  <p class="closing">So this layer — not the database — is where the security work matters most.</p>
+</section>
+
+<!-- 3 · VULNERABILITIES -->
+<section class="slide">
+  <div class="eyebrow">What We Tested</div>
+  <h2 class="title">The risks at this layer</h2>
+  <div class="grid2">
+    <div class="item">
+      <div class="mark">◆</div>
+      <h3>Clickjacking</h3>
+      <p>A hidden frame tricks a user into tapping something they can't see. <span class="tag">OWASP · Clickjacking Defense.</span> Iris refuses to load inside a frame.</p>
+    </div>
+    <div class="item">
+      <div class="mark">◆</div>
+      <h3>Cross-site scripting (XSS)</h3>
+      <p>Injected text that runs as code. <span class="tag">OWASP A03 · Injection.</span> Payloads show as plain text — nothing runs.</p>
+    </div>
+    <div class="item">
+      <div class="mark">◆</div>
+      <h3>Token in storage</h3>
+      <p>The login token sits in browser storage a script could read. <span class="tag">OWASP A07 · Session.</span> It reaches only non-identifying prefs, never entries.</p>
+    </div>
+    <div class="item">
+      <div class="mark">◆</div>
+      <h3>History trace</h3>
+      <p>On a shared device, Back or history could reveal what was read. <span class="tag">Shared-device model.</span> Deferred to a later MVP.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · HARDENING -->
+<section class="slide">
+  <div class="eyebrow">Secure by Code</div>
+  <h2 class="title">Defence in depth — one real guarantee</h2>
+  <div class="grid2">
+    <div class="item">
+      <div class="mark">✓</div>
+      <h3>Framing locked out</h3>
+      <p><span class="tag">Secure configuration.</span> frame-ancestors 'none' + X-Frame-Options: DENY — the browser never lets Iris load in a frame.</p>
+    </div>
+    <div class="item">
+      <div class="mark">✓</div>
+      <h3>Egress on a short leash</h3>
+      <p><span class="tag">Least privilege.</span> connect-src allows only Iris and Supabase, and a CI guard fails the build if that list ever widens.</p>
+    </div>
+    <div class="item">
+      <div class="mark">✓</div>
+      <h3>Output always escaped</h3>
+      <p><span class="tag">Output encoding.</span> React renders user text as text, never code; dangerous sinks like dangerouslySetInnerHTML are never used.</p>
+    </div>
+    <div class="item">
+      <div class="mark">✓</div>
+      <h3>Device-local by design</h3>
+      <p><span class="tag">Data minimization.</span> Entries never leave the device — nothing on a server to steal, leak, or subpoena.</p>
+    </div>
+  </div>
+  <p class="closing">The headers and encoding are locks on the doors. Device-local design is keeping the valuables in a different building.</p>
+</section>
+
+<!-- 5 · RESULT -->
+<section class="slide">
+  <div class="eyebrow">Result · 21 tests, most passed</div>
+  <h2 class="title">What the pentest found</h2>
+  <div class="grid2">
+    <div class="item">
+      <h3>F1 · Framing &amp; transport headers</h3>
+      <p>Hardened — CSP, frame-ancestors and HSTS now in place.</p>
+    </div>
+    <div class="item">
+      <h3>F2 · Raw error text to client</h3>
+      <p>Open — return a generic message, not the raw error.</p>
+    </div>
+    <div class="item">
+      <h3>F3 · No rate limit on the public API</h3>
+      <p>Noted — low risk; the API is public, read-only data.</p>
+    </div>
+    <div class="item">
+      <h3>F4 · Token in localStorage</h3>
+      <p>Informational — accepted; it guards no sensitive data.</p>
+    </div>
+    <div class="item">
+      <h3>F5 · Quick-exit history limit</h3>
+      <p>Deferred — the browser owns Back; planned for a later MVP.</p>
+    </div>
+  </div>
+  <p class="closing">Every finding is a hardening item — and the crown-jewel invariant held everywhere: no user entry ever left the device.</p>
+</section>
+
+</body>
+</html>

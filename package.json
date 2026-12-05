@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "security:check": "node scripts/ci-security-check.mjs",
+    "security:check": "node scripts/ci-security-check.mjs && node scripts/__tests__/egress-guard.meta-test.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "bdd": "node --import tsx ./node_modules/@cucumber/cucumber/bin/cucumber.js",
+    "bdd:mutation-proof": "node scripts/verify-bdd-discrimination.mjs",
     "ux:reading-level": "node scripts/ux/reading-level.mjs",
     "ux:type-scale": "node scripts/ux/type-scale.mjs",
     "ux:spacing-grid": "node scripts/ux/spacing-grid.mjs",
@@ -28,12 +33,19 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
+    "@cucumber/cucumber": "^11.3.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "4.1.12",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "playwright": "^1.56.1",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2"
   }
 }

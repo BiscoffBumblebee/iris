@@ -1,7 +1,8 @@
 # ADR-0018 — Executable BDD + unit-test harness (Vitest + Cucumber) with a coverage gate
 
-**Status:** Proposed — 2026-11-27 (pending Lucy's confirmation of the tool choices; becomes Accepted
-when built).
+**Status:** Accepted — 2026-11-27 (built in the ADR-0018 task B branch). Tool choices stand; the
+build added two implementation notes (see "Implementation notes"). Lucy may still revisit the tool
+choices — a change would supersede this ADR, not erase it.
 
 **Deciders:** Lucy (Technical Architect / Product Owner), with Claude consulting.
 
@@ -64,6 +65,29 @@ less-standard, less-portable Gherkin story; rejected in favour of the canonical 
 - **Mutation proof (`verifiable-quality-gates`):** neutralise one scenario's control (e.g. break the
   header the `@security` scenario asserts) → the BDD job **fails**; a stripped unit assertion → the
   `test` job fails. A green suite that still passes when a control is broken is a failed meta-test.
+
+## Implementation notes (added when built)
+
+1. **Single source of truth for security headers.** The header values moved from an inline array
+   in `next.config.ts` to a pure module, `lib/security-headers.ts` (`buildSecurityHeaders()`).
+   `next.config.ts`, the Vitest tests, and the Cucumber step defs all import it, so the spec and
+   what ships cannot drift. `scripts/ci-security-check.mjs` (the existing header guard) was
+   repointed at this module and gained a wiring check (next.config.ts must still call the builder
+   in a `headers()` rule), so the break→fix gate stays honest.
+2. **Dependency pins.** Vitest is pinned to `4.1.12` — the release that clears the critical
+   `@vitest/mocker` + `tinypool` advisories, so the `security` job's `npm audit --audit-level=high`
+   stays green. Vitest 4.x's peer graph trips a known npm 10.9.x arborist crash
+   ("`edgesOut`"), so a repo-root `.npmrc` sets `legacy-peer-deps=true`; both `npm install` and
+   `npm ci` read it, keeping the lockfile in sync. jsdom was dropped — the entry-store tests inject
+   a small in-memory `localStorage`, which is lighter and avoids jsdom's `@napi-rs/canvas` peer.
+3. **Coverage scope.** The gate measures `lib/` logic (entry store, header builder, region
+   resolver, slug lookup); `lib/supabase/**` (thin SDK adapters, no own branching) is excluded as
+   an integration boundary covered by `scripts/verify-rls.mjs`. Thresholds start modest
+   (lines/statements 70, functions 80, branches 70) and ratchet; function/branch thresholds keep
+   the gate discriminating (proven: dropping a test fails the gate).
+4. **Deferred scenarios are tagged, not dropped.** The 4 non-static security scenarios carry
+   `@deferred:runtime` / `@deferred:playwright` / `@covered:ci-security` tags naming their real
+   owner; `cucumber.mjs` filters them out. See `features/README.md`.
 
 ## Next steps
 
