@@ -9,7 +9,7 @@
 
 ## Working context (residency, non-architectural)
 
-- **the instructor is a very lenient instructor** — flexible on deadlines and scope. Helpful context
+- **The instructor is lenient** — flexible on deadlines and scope. Helpful context
   for any agent planning Iris or residency work. It is background only: it never lowers Iris's
   hard constraints or a backlog card's acceptance criteria below.
 
@@ -22,6 +22,26 @@
   claim with an evidence state + a re-runnable source + a named limitation, and run the
   disconfirming case first. Never report work "done / passing / secure / fixed" without it. _(Lucy's
   standing instruction, relayed from the instructor; applies to all her work, not one week.)_
+
+---
+
+## What never goes into this repository (it is public)
+
+Iris is open-source on GitHub: everything committed is world-readable, **including git history**. Keep
+these three kinds of thing out of the repo and its history:
+
+- **Lucy's personal email address.** Commits must use the GitHub **noreply** author/committer email,
+  never her real inbox, and her personal address must never be written into a file, a commit message,
+  or a doc. The published security contact is the **Duck forwarding alias** in `SECURITY.md` — use
+  that, never a personal address.
+- **The instructor's name.** Writing "the instructor" is fine; do not commit the instructor's actual
+  name.
+- **Residency coursework and graded deliverables.** Weekly instructions, step-by-steps, handoffs, the
+  pentest report, the security research report and deck, and similar residency-process material stay
+  **local only**, in the git-ignored `docs/_private-residency/` folder — never tracked.
+
+Before every commit, check the staged diff for these three. If any has reached history, scrub it
+(history rewrite + force-push) **before** the repo is made public.
 
 ---
 

@@ -15,14 +15,14 @@
 > made public. (The literal personal address is deliberately not written out here, to avoid
 > re-introducing it into the very history this scrub cleaned.) This supersedes the "only the author
 > field is rewritten" note under *Consequences* below. Remaining before the public flip: a "what is
-> safe to be public" review of repo contents (e.g. `security/iris-pentest-report.md`, internal
-> residency docs).
+> safe to be public" review of repo contents (the pentest report and internal residency docs,
+> since removed).
 
 **Deciders:** Lucy (Technical Architect / Product Owner), with Claude consulting.
 
 **Related:** [ADR-0001](0001-device-local-entries-optional-anonymous-account.md) (the device-local
 privacy model that makes a public repo safe to publish — no entry content has ever lived in this
-codebase); the Week 6 security work (`security/iris-pentest-report.md`, `security/security-requirements.md`).
+codebase); the Week 6 security work (`security/security-requirements.md`).
 
 ---
 

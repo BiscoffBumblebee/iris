@@ -1,7 +1,7 @@
 # ADR-0001 — Keep user entries on the device; use Supabase only for non-sensitive data and an optional anonymous account
 
 **Status:** Accepted — 2026-11-06.
-_Confirmed by the instructor (the instructor) on 2026-11-06: the approach meets the Week 3 rubric —
+_Confirmed by the instructor on 2026-11-06: the approach meets the Week 3 rubric —
 the requirement is that the architect decides the architecture. (Proposed 2026-11-05.)_
 
 **Deciders:** Lucy (Technical Architect / Product Owner), with Claude consulting.

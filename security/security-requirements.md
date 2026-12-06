@@ -1,10 +1,8 @@
-# Iris — Week 6 Security Requirements (from the PenTest)
+# Iris — Security Requirements (from the penetration test)
 
-> Local copy for Claude Code. These are the fixes from the Week 6 penetration test, written as
-> testable requirements. Source of truth / fuller context: `security/iris-pentest-report.md` (§6
-> Findings, §8 Requirements). Also maintained as a Notion page ("Iris — Week 6 Security Requirements
-> (from PenTest)") per the rubric. Build order follows finding severity; SEC-6/SEC-7 guard behaviours
-> that already **passed** the pentest (regression guards).
+> These are the fixes from the penetration test, written as testable requirements. Build order
+> follows finding severity; SEC-6/SEC-7 guard behaviours that already **passed** the test
+> (regression guards).
 
 | ID | Requirement | Addresses | Priority |
 |----|-------------|-----------|----------|
@@ -19,14 +17,13 @@
 
 ## Where each is handled
 
-- **SEC-1, SEC-2** → F1 remediation: security headers in `next.config.ts` (see
-  `docs/Iris-week5-cicd-handoff-for-claude-code.md` Step 1).
-- **SEC-3** → F2: generic API errors on `/api/patterns` (handoff Step 2).
-- **SEC-4** → F3: `Cache-Control` + optional rate limit (handoff Step 3).
-- **SEC-5** → the `scripts/ci-security-check.mjs` sink guard (handoff Step 4) + React's default escaping.
+- **SEC-1, SEC-2** → F1 remediation: security headers in `next.config.ts`.
+- **SEC-3** → F2: generic API errors on `/api/patterns`.
+- **SEC-4** → F3: `Cache-Control` + optional rate limit.
+- **SEC-5** → the `scripts/ci-security-check.mjs` sink guard + React's default escaping.
 - **SEC-6, SEC-7** → already pass live (pentest); wiring `scripts/verify-rls.mjs` and a device-local
   assertion into CI is optional extra credit.
-- **SEC-8** → the CI **security** job: `npm audit` + secret scan (handoff Step 5).
+- **SEC-8** → the CI **security** job: `npm audit` + secret scan.
 
 Each should become acceptance criteria + a BDD check in the CI/CD pipeline (ADR-0016).
 

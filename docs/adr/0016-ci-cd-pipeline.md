@@ -5,7 +5,7 @@
 **Deciders:** Lucy (Technical Architect / Product Owner), with Claude consulting.
 
 **Related:** [ADR-0001](0001-device-local-entries-optional-anonymous-account.md) (device-local, no
-verdict); the **Week 6 PenTest Report** (`security/iris-pentest-report.md`, findings F1–F3 + SEC-1…8);
+verdict); the **Week 6 penetration test** (findings F1–F3 + SEC-1…8);
 the three **Week 1 skills** in `.claude/skills/` (accessibility-check, security-check, ux-check).
 
 ---
@@ -92,4 +92,4 @@ course wants real-but-lean, not this; branch protection isn't even available on 
 3. Add `scripts/ci-security-check.mjs` and `.github/workflows/ci.yml`.
 4. Push; watch the run go green; then perform the deliberate-break demo and restore.
 5. These steps are handed to **Claude Code** (local) because they need local build-verify + CI
-   iteration the cloud session can't do — see `docs/Iris-week5-cicd-handoff-for-claude-code.md`.
+   iteration the cloud session can't do.

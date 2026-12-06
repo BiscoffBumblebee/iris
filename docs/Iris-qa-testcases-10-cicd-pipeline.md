@@ -4,7 +4,7 @@
 > Template" order. The three QA artifacts for this work are: **Use Case** (below), **BDD**
 > (`features/security/security-headers.feature`), and this **Test Case** (the manual run).
 >
-> **Decision + build:** ADR-0016 and `docs/Iris-week5-cicd-handoff-for-claude-code.md`.
+> **Decision + build:** ADR-0016.
 > **What runs in CI:** 4 blocking jobs — **lint**, **build**, **security** (`npm audit --audit-level=high`
 > + secret scan + `npm run security:check`), **accessibility** (jsx-a11y). The **security** job's
 > header guard is the graded **deliberate-break** gate.

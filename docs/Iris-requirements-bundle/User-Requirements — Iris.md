@@ -4,7 +4,7 @@ Oct 31, 2026 · @Lucy · MVP #1: Confused Friend
 
 ## How to read these requirements
 
-This is the user-requirements layer the Tech Fleet template asks for, written to the residency's task-level requirements lecture and kept as its own document so the the instructor-style Epics & Features backlog stays clean. It maps onto that backlog by epic, feature, and task ID.
+This is the user-requirements layer the Tech Fleet template asks for, written to the residency's task-level requirements lecture and kept as its own document so the instructor-style Epics & Features backlog stays clean. It maps onto that backlog by epic, feature, and task ID.
 
 - **Three levels of story.** Each epic and each feature carries a one-sentence user story (the who / what / why); each **task** carries a full requirement. Stories read "As a … (when …) I want … so that …"; at task level the "so that" is the *problem to avoid*.
 - **Each task's acceptance criteria is a full anatomy:** background → problem (P1–P5) → task goals → expected deliverables → scope / definition of done → **Acceptance** (the explicit "good to ship" list) — stating the *need*, never the solution.

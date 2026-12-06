@@ -36,15 +36,14 @@ Please give us a reasonable time to investigate and fix the issue before any pub
 - Entries are stored **only** in the browser (device-local). There is no `entries` table and no
   server path that receives entry content — this is the intended model, not a gap.
 - Quick Exit cannot erase the browser's own Back button / history; this limit is
-  [documented](security/iris-pentest-report.md) and planned for a later release.
+  known and planned for a later release.
 
 If you find something that breaks one of these promises — for example entry content leaving the
 device, or a way to read another account's data — that is **in scope and high priority.**
 
 ## Our security practices
 
-- An authorised white-hat penetration test and its findings are documented in
-  [`security/iris-pentest-report.md`](security/iris-pentest-report.md).
+- An authorised white-hat penetration test was carried out and its findings addressed in code.
 - Security requirements are tracked in
   [`security/security-requirements.md`](security/security-requirements.md).
 - CI enforces a device-local **egress guard** and **security headers** on every push
