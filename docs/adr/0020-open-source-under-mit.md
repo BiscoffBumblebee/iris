@@ -2,6 +2,22 @@
 
 **Status:** Accepted — 2026-12-04 (Tech Fleet IP/ownership clearance confirmed with the instructor).
 
+> **Update (2026-12-06, scrub completed and force-pushed).** The pre-publish history scrub has
+> been run. Its scope was **wider than this ADR first anticipated**: the maintainer's personal email
+> address was present not only in commit **author** fields but also in **committer** fields (55
+> commits) and in one file's **content** — `docs/Iris-week6-handoff-2026-12-01.md`, an internal
+> handoff that quoted it. The scrub therefore **(a)** rewrote both author *and* committer email to the
+> noreply address across all 67 commits, and **(b)** removed that handoff doc from the entire history
+> (Lucy's decision). `git filter-branch` was used rather than `git filter-repo` (the latter could not
+> be installed in this environment). The three merged feature branches were also deleted from the
+> remote. Verified on a fresh clone of `origin/main`: author/committer emails are noreply-only, a
+> pickaxe for the personal address is empty, and the handoff doc is gone — all **before** the repo is
+> made public. (The literal personal address is deliberately not written out here, to avoid
+> re-introducing it into the very history this scrub cleaned.) This supersedes the "only the author
+> field is rewritten" note under *Consequences* below. Remaining before the public flip: a "what is
+> safe to be public" review of repo contents (e.g. `security/iris-pentest-report.md`, internal
+> residency docs).
+
 **Deciders:** Lucy (Technical Architect / Product Owner), with Claude consulting.
 
 **Related:** [ADR-0001](0001-device-local-entries-optional-anonymous-account.md) (the device-local
