@@ -7,6 +7,24 @@
 
 ---
 
+## Working context (residency, non-architectural)
+
+- **the instructor is a very lenient instructor** — flexible on deadlines and scope. Helpful context
+  for any agent planning Iris or residency work. It is background only: it never lowers Iris's
+  hard constraints or a backlog card's acceptance criteria below.
+
+---
+
+## Working rules (universal — Iris and every residency project, every week)
+
+- **Skeptically audit your own work before merging.** Before opening or merging any PR — or calling
+  any work done — run the `skeptical-audit` pass: challenge your own conclusions, back every factual
+  claim with an evidence state + a re-runnable source + a named limitation, and run the
+  disconfirming case first. Never report work "done / passing / secure / fixed" without it. _(Lucy's
+  standing instruction, relayed from the instructor; applies to all her work, not one week.)_
+
+---
+
 ## Decisions and ADRs — read these first
 
 - **Read every ADR in `docs/adr` before making changes, and write a new ADR for every big
