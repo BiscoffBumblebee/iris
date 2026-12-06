@@ -12,7 +12,13 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "bdd": "node --import tsx ./node_modules/@cucumber/cucumber/bin/cucumber.js",
-    "bdd:mutation-proof": "node scripts/verify-bdd-discrimination.mjs"
+    "bdd:mutation-proof": "node scripts/verify-bdd-discrimination.mjs",
+    "ux:reading-level": "node scripts/ux/reading-level.mjs",
+    "ux:type-scale": "node scripts/ux/type-scale.mjs",
+    "ux:spacing-grid": "node scripts/ux/spacing-grid.mjs",
+    "ux:static": "npm run ux:reading-level && npm run ux:type-scale && npm run ux:spacing-grid",
+    "ux:meta-test": "node scripts/ux/meta-test.mjs",
+    "ux:axe": "node scripts/ux/axe-ux.mjs"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -26,6 +32,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
     "@cucumber/cucumber": "^11.3.0",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -33,6 +40,7 @@
     "@vitest/coverage-v8": "4.1.12",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
+    "playwright": "^1.56.1",
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "4.1.12"

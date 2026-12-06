@@ -1,0 +1,17 @@
+// MUTATION FIXTURE (ADR-0019). A theme typography block with an INVERTED scale:
+// h2 is larger than h1, and body1 is larger than h6. The type-scale meta-test
+// parses this and asserts the checker reports hierarchy violations, proving the
+// gate still catches a broken type scale.
+  typography: {
+    h1: { fontSize: "2rem" },
+    h2: { fontSize: "3.75rem" },
+    h3: { fontSize: "3rem" },
+    h4: { fontSize: "2.125rem" },
+    h5: { fontSize: "1.5rem" },
+    h6: { fontSize: "0.75rem" },
+    subtitle1: { fontSize: "1rem" },
+    subtitle2: { fontSize: "0.875rem" },
+    body1: { fontSize: "1rem" },
+    body2: { fontSize: "0.875rem" },
+    caption: { fontSize: "0.75rem" },
+  },

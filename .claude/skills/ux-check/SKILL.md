@@ -142,6 +142,42 @@ Treat the three statuses precisely:
 rows before delivering. Deliver only when every row is Pass or a justified N/A, and
 always hand the user the receipt alongside the build so they can audit it.
 
+## Mechanized vs human — the recorded boundary (ADR-0019)
+
+Most of this receipt is a **human** judgment and must stay one. But a few UX
+properties are *measurable*, and for Iris those are now enforced on every push by
+CI (the `ux` job in `.github/workflows/ci.yml`), so they can never silently
+regress. The Receipt must state this split plainly, so the automated slice is
+never mistaken for the whole of UX.
+
+**Mechanized (CI fails the build — no human needed to catch a regression):**
+
+| Property | Check | Command | Receipt rows it backs |
+|----------|-------|---------|-----------------------|
+| Reading level (~12-yr, Flesch–Kincaid) over site copy + patterns library | `scripts/ux/reading-level.mjs` | `npm run ux:reading-level` | 2, 9 (plain language) |
+| Colour contrast (WCAG 2.2 AA 4.5:1 / 3:1) | axe-core via Playwright | `npm run ux:axe` | — (a11y; see accessibility-check) |
+| Tap-target size (24×24 min, 44×44 preferred) | axe-core `target-size` | `npm run ux:axe` | 16 (one-hand use) |
+| Type-scale order (h1 ≥ h2 ≥ … ≥ body) | `scripts/ux/type-scale.mjs` | `npm run ux:type-scale` | 4, 15 (design system) |
+| Spacing on the 8px grid *(optional)* | `scripts/ux/spacing-grid.mjs` | `npm run ux:spacing-grid` | 4, 15 (consistency) |
+
+Each mechanized check ships a **mutation fixture** and a meta-test
+(`npm run ux:meta-test`) proving it still catches a deliberate break — a loosened
+gate turns CI red (`verifiable-quality-gates`).
+
+**Stays human (no honest script exists — Lucy's manual review owns these):**
+
+- **Nielsen's 10 heuristics** (rows 1, 3, 5, 6, 7, 8, 10, 18, 19) — judgment of
+  whether a flow *feels* clear, forgiving, and minimal.
+- **Trauma-informed tone and voice** — whether each sentence is warm,
+  non-alarming, and offers a reflection rather than a verdict. A readability
+  *score* is not a tone check; the metric guards drift, the human guards care.
+- **Information architecture / navigation sense** and "is this actually
+  intuitive" — only a person (or a usability test) can answer.
+
+When you produce the Receipt, mark each mechanized row's Evidence with the
+command above and "enforced in CI (ADR-0019)", and keep the human rows as the
+explicit handoff they are.
+
 ## The Usability Receipt — required format
 
 Produce exactly this table. Keep the rows and their order; fill Status (Pass / Gap / N/A)
@@ -183,6 +219,11 @@ Context: <users, devices, critical-20% features from Phase 1>
 ## Summary
 Pass: <n>   Gap: <n>   N/A: <n>
 Open Gaps to resolve before ship: <list, or "none">
+
+Mechanized in CI (ADR-0019 `ux` job): reading level, colour contrast, tap-target
+size, type-scale order, spacing grid — regressions fail the build.
+Human handoff (not mechanizable): Nielsen heuristics, trauma-informed tone/voice,
+information architecture, "is it actually intuitive." These stay Lucy's review.
 ```
 
 ### Verification (do this, don't just claim it)

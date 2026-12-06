@@ -74,6 +74,25 @@ const theme = createTheme({
       disabledBackground: alpha(BASE.ink, EMPHASIS.border),
     },
   },
+  // Typography scale — made EXPLICIT so the hierarchy is reviewable and CI-
+  // checkable (ADR-0019, UX check #3: scripts/ux/type-scale.mjs). These fontSize
+  // values were seeded from MUI's default scale (so adding them was visually a
+  // no-op at the time), but the theme now OWNS them: this block is the authoritative
+  // type scale, not a mirror of MUI's defaults. It pins the descending order
+  // (h1 ≥ h2 ≥ … ≥ h6, every heading ≥ body), where a regression fails the build.
+  typography: {
+    h1: { fontSize: "6rem" },
+    h2: { fontSize: "3.75rem" },
+    h3: { fontSize: "3rem" },
+    h4: { fontSize: "2.125rem" },
+    h5: { fontSize: "1.5rem" },
+    h6: { fontSize: "1.25rem" },
+    subtitle1: { fontSize: "1rem" },
+    subtitle2: { fontSize: "0.875rem" },
+    body1: { fontSize: "1rem" },
+    body2: { fontSize: "0.875rem" },
+    caption: { fontSize: "0.75rem" },
+  },
   shape: {
     borderRadius: 10, // soft, rounded corners read as gentler than sharp ones.
   },

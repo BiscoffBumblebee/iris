@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  MUTATION FIXTURE (ADR-0019 / verifiable-quality-gates). NOT part of the app.
+  A deliberately broken page that MUST trip the axe UX check:
+    1. colour-contrast: pale grey text (#b9b9b9) on white ≈ 1.9:1 (needs 4.5:1).
+    2. target-size: two 16×16 px buttons sitting flush together — too small and
+       with no spacing exception, so they fail the 24×24 minimum.
+  scripts/ux/meta-test.mjs asserts axe reports BOTH rule ids against this file.
+  If the UX check stops detecting these, the meta-test fails (the gate proves it
+  can still catch a regression).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UX check fixture — deliberately broken</title>
+    <style>
+      body { background: #ffffff; margin: 24px; font-family: sans-serif; }
+      .low-contrast { color: #b9b9b9; font-size: 16px; }
+      .tiny { width: 16px; height: 16px; padding: 0; margin: 0; border: 0;
+              font-size: 8px; line-height: 16px; }
+      .row { display: flex; gap: 0; }
+    </style>
+  </head>
+  <body>
+    <p class="low-contrast">
+      This paragraph is pale grey on white, well below the 4.5:1 ratio that body
+      text must reach, so a reader with low vision cannot make it out.
+    </p>
+    <div class="row">
+      <button class="tiny" aria-label="first tiny action">a</button>
+      <button class="tiny" aria-label="second tiny action">b</button>
+    </div>
+  </body>
+</html>

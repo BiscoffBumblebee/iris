@@ -1,0 +1,10 @@
+// MUTATION FIXTURE (ADR-0019). Off-grid spacing. The spacing-grid meta-test
+// scans this and asserts violations are reported, proving the gate still
+// catches spacing that bypasses the MUI 8px grid.
+export function Broken() {
+  return (
+    <Box sx={{ p: "13px", mt: 1.3, mb: 0.5, padding: 7px }}>
+      <Stack spacing={1.1}>hi</Stack>
+    </Box>
+  );
+}
