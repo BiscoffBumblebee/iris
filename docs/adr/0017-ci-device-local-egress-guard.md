@@ -1,6 +1,6 @@
 # ADR-0017 — CI device-local egress guard (fitness function enforcing ADR-0001)
 
-**Status:** Proposed — 2026-11-27 (pending Lucy's confirmation; becomes Accepted when built).
+**Status:** Accepted — 2026-11-27 (confirmed by Lucy; built and merged).
 
 **Deciders:** Lucy (Technical Architect / Product Owner), with Claude consulting.
 

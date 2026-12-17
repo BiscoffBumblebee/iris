@@ -1,13 +1,17 @@
 #!/usr/bin/env node
-// UX check #2 — colour contrast + tap-target size via axe-core (ADR-0019).
+// UX check #2 — colour contrast + tap-target size + heading order via axe-core (ADR-0019).
 //
 // Runs axe-core (the standard, free OSS accessibility engine) through Playwright
-// against the RUNNING preview, limited to the two measurable WCAG 2.2 AA rules
-// this check owns:
+// against the RUNNING preview, limited to the measurable structural rules this
+// check owns:
 //   - color-contrast  → 4.5:1 body text, 3:1 large text & UI components
 //   - target-size     → interactive targets ≥ 24×24 CSS px (44×44 preferred)
+//   - heading-order   → headings descend without skipping a level (no h1→h3/h6).
+//                       Selected by rule id, so it runs even though axe tags it
+//                       "best-practice" rather than a WCAG success criterion.
 //
-// Boundary (ADR-0019): these are ratios and sizes a machine measures exactly.
+// Boundary (ADR-0019): these are ratios, sizes, and an ordering a machine
+// measures exactly.
 // The rest of accessibility/usability (screen-reader flow, focus order sense,
 // trauma-informed tone) stays the documented human handoff (ux-check Receipt;
 // the jsx-a11y slice in the `accessibility` job covers code-checkable a11y).
@@ -21,7 +25,7 @@
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 
-export const UX_RULES = ["color-contrast", "target-size"];
+export const UX_RULES = ["color-contrast", "target-size", "heading-order"];
 
 const DEFAULT_PATHS = ["/", "/friendships", "/help", "/account", "/library", "/reflect"];
 
@@ -103,13 +107,13 @@ async function main() {
   }
 
   if (allViolations.length) {
-    console.error(`\n✖ ux-axe: ${allViolations.length} contrast/target-size violation(s):`);
+    console.error(`\n✖ ux-axe: ${allViolations.length} contrast/target-size/heading-order violation(s):`);
     const lines = [];
     for (const v of allViolations) lines.push(...summarize([v], v.where));
     for (const l of lines) console.error(l);
     process.exit(1);
   }
-  console.log("\n✓ ux-axe: no colour-contrast or tap-target violations on checked routes.");
+  console.log("\n✓ ux-axe: no colour-contrast, tap-target, or heading-order violations on checked routes.");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
