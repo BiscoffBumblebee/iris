@@ -14,7 +14,7 @@ import Button from "@mui/material/Button";
 export default function HelpSignpost() {
   return (
     <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: "background.paper", border: 1, borderColor: "divider" }}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
+      <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
         If you&apos;d like to talk to someone
       </Typography>
       <Typography variant="body2" color="text.secondary">
