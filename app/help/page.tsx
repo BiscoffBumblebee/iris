@@ -109,10 +109,15 @@ export default function HelpPage() {
   }, []);
 
   return (
-    <Container maxWidth="sm" sx={{ py: 6 }}>
+    <Container component="main" maxWidth="sm" sx={{ py: 6 }}>
       <Stack spacing={3}>
         <Typography variant="h4" component="h1">
           If you&apos;d like to talk to someone
+        </Typography>
+        <Typography variant="body1" sx={{ fontWeight: 600 }}>
+          A free, confidential helpline can help — including lines that can talk
+          about friendships, not only romantic relationships. Looking costs
+          nothing and tells no one.
         </Typography>
         <Typography color="text.secondary">
           Talking to someone outside the friendship can help you think things
@@ -122,7 +127,7 @@ export default function HelpPage() {
         {/* Find a Helpline — the universal route, shown to everyone. */}
         <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: "background.paper", border: 1, borderColor: "divider" }}>
           <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600, mb: 0.5 }}>
-            Find a helpline near you
+            How do I find a helpline near me?
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
             A free directory can show you confidential helplines for your own
@@ -155,34 +160,48 @@ export default function HelpPage() {
                 {regionHelp.note}
               </Typography>
             )}
-            <EmergencyCallout>
+          </>
+        ) : (
+          <Typography variant="body2" color="text.secondary">
+            Save a region on your <Link href="/account">private space</Link> to
+            see named helplines for your country — or use Find a Helpline above,
+            which works anywhere.
+          </Typography>
+        )}
+
+        {/* Emergency guidance — ALWAYS visible, including during the region lookup
+            and before any region is saved. The one baseline safety message must
+            never be gated behind a loading state (refines ADR-0013); it is also the
+            visible source for the "emergency" FAQ answer (ADR-0024). Upgrades to the
+            region-specific number once a saved region is known. */}
+        <EmergencyCallout>
+          {regionHelp ? (
+            <>
               If you or someone else is in immediate danger, call{" "}
               <Box component="strong" sx={{ fontSize: "1.2rem" }}>
                 {regionHelp.emergency}
               </Box>
               .
-            </EmergencyCallout>
-          </>
-        ) : (
-          <>
-            <Typography variant="body2" color="text.secondary">
-              Save a region on your <Link href="/account">private space</Link> to
-              see named helplines for your country — or use Find a Helpline above,
-              which works anywhere.
-            </Typography>
-            <EmergencyCallout>
+            </>
+          ) : (
+            <>
               Call your local emergency number — <strong>112</strong> in the EU,{" "}
               <strong>999</strong> in the UK &amp; Ireland, <strong>911</strong> in
               the US &amp; Canada, <strong>000</strong> in Australia.
-            </EmergencyCallout>
-          </>
-        )}
+            </>
+          )}
+        </EmergencyCallout>
 
         {/* Privacy reassurance, consistent with the rest of the app. */}
-        <Typography variant="caption" color="text.secondary">
-          Looking at these costs you nothing and tells no one. Iris keeps what you
-          write on your device — opening a helpline link shares nothing about you.
-        </Typography>
+        <Box>
+          <Typography variant="subtitle2" component="h2" sx={{ fontWeight: 600, mb: 0.5 }}>
+            Will anyone know I looked at this?
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            Looking at these costs you nothing and tells no one. Iris keeps what you
+            write on your device — opening a helpline link shares nothing about you.
+          </Typography>
+        </Box>
 
         <Button href="/" variant="text" sx={{ alignSelf: "flex-start" }}>
           ← Back home

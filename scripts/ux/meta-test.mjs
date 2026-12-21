@@ -99,11 +99,14 @@ async function axeCase() {
     const ids = new Set(results.violations.map((v) => v.id));
     const gotContrast = ids.has("color-contrast");
     const gotTarget = ids.has("target-size");
+    const gotHeadingOrder = ids.has("heading-order");
     record(
-      "axe catches contrast + tap-target",
-      gotContrast && gotTarget,
+      "axe catches contrast + tap-target + heading-order",
+      gotContrast && gotTarget && gotHeadingOrder,
       `violations: [${[...ids].join(", ") || "none"}]` +
-        (gotContrast && gotTarget ? "" : " (expected color-contrast AND target-size)")
+        (gotContrast && gotTarget && gotHeadingOrder
+          ? ""
+          : " (expected color-contrast AND target-size AND heading-order)")
     );
   } catch (e) {
     record("axe catches contrast + tap-target", false, `fixture run failed: ${e.message}`);

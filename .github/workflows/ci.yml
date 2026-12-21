@@ -149,6 +149,66 @@ jobs:
           kill "$SERVER_PID" 2>/dev/null
           exit $STATUS
 
+  seo:
+    name: SEO/AEO (metadata + indexing privacy + schema + Lighthouse)
+    runs-on: ubuntu-latest
+    # The mechanized SEO/AEO gate (ADR-0025, extends ADR-0019). Deterministic checks
+    # (metadata, the noindex + analytics PRIVACY guard on /reflect & /account, robots,
+    # sitemap, JSON-LD validity) are BLOCKING. Lighthouse budgets ship ADVISORY until
+    # calibrated on CI hardware (continue-on-error). Content quality / search-intent
+    # fit stays a human handoff (the ADR-0019 code-vs-human boundary).
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-build-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      # Mutation gate (verifiable-quality-gates): the SEO/AEO collectors must catch
+      # every seeded regression — incl. the privacy ones — or this fails.
+      - name: SEO mutation meta-test
+        run: npm run seo:meta-test
+      - name: Build preview
+        run: npm run build
+      # Deterministic SEO/AEO + indexing-privacy checks against the served preview.
+      - name: Serve preview and run SEO/AEO checks (BLOCKING)
+        run: |
+          PORT=3200 npm run start &
+          SERVER_PID=$!
+          READY=0
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3200/ -o /dev/null; then echo "preview ready"; READY=1; break; fi
+            sleep 1
+          done
+          if [ "$READY" != "1" ]; then
+            echo "::error::preview never became ready on :3200 — SEO checks cannot run"
+            kill "$SERVER_PID" 2>/dev/null
+            exit 1
+          fi
+          set +e
+          BASE_URL=http://localhost:3200 npm run seo:check
+          STATUS=$?
+          kill "$SERVER_PID" 2>/dev/null
+          exit $STATUS
+      # Lighthouse budgets — ADVISORY until calibrated on CI hardware (ADR-0025).
+      - name: Lighthouse budgets (advisory)
+        continue-on-error: true
+        run: |
+          PORT=3201 npm run start &
+          SERVER_PID=$!
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3201/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          set +e
+          npx --yes @lhci/cli@0.14.x autorun --config=lighthouserc.json
+          STATUS=$?
+          kill "$SERVER_PID" 2>/dev/null
+          exit $STATUS
+
   test:
     name: Test (Vitest unit + coverage gate on lib/)
     runs-on: ubuntu-latest

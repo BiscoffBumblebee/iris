@@ -1,6 +1,6 @@
 # ADR-0019 — Automated UX checks in CI, and the UX code-vs-human boundary
 
-**Status:** Proposed — 2026-11-27 (pending Lucy's confirmation; becomes Accepted when built).
+**Status:** Accepted — 2026-11-27 (confirmed by Lucy; built and merged in PR #13).
 
 **Deciders:** Lucy (Technical Architect / Product Owner), with Claude consulting.
 

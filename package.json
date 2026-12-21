@@ -18,7 +18,9 @@
     "ux:spacing-grid": "node scripts/ux/spacing-grid.mjs",
     "ux:static": "npm run ux:reading-level && npm run ux:type-scale && npm run ux:spacing-grid",
     "ux:meta-test": "node scripts/ux/meta-test.mjs",
-    "ux:axe": "node scripts/ux/axe-ux.mjs"
+    "ux:axe": "node scripts/ux/axe-ux.mjs",
+    "seo:check": "node scripts/seo/seo-check.mjs",
+    "seo:meta-test": "node scripts/seo/seo-meta-test.mjs"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

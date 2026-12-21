@@ -3,10 +3,36 @@ import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
+import type { Metadata } from "next";
 import PrivateSpaceLink from "./components/PrivateSpaceLink";
+import JsonLd from "./components/JsonLd";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { absolute: "Iris — a private space to notice patterns in a friendship" },
+  description:
+    "Iris gently helps you recognise and name patterns in a friendship, at your own pace. Private and free, no account needed, and nothing you write leaves your device.",
+  alternates: { canonical: "/" },
+};
+
+// A free, private recognition tool — not a diagnosis tool (ADR-0024; CLAUDE.md).
+const webApplicationLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: SITE_URL,
+  applicationCategory: "LifestyleApplication",
+  operatingSystem: "Any (web browser)",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  description:
+    "A private, free tool to recognise and name patterns in a friendship, at your own pace. No account, and nothing you write leaves your device.",
+};
 
 export default function Home() {
   return (
+    <>
+    <JsonLd data={webApplicationLd} />
     <Container
       component="main"
       maxWidth="sm"
@@ -33,7 +59,7 @@ export default function Home() {
             borderColor: "divider",
           }}
         >
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
+          <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
             Your privacy comes first
           </Typography>
           <Typography variant="body2" color="text.secondary">
@@ -58,5 +84,6 @@ export default function Home() {
         </Stack>
       </Stack>
     </Container>
+    </>
   );
 }
